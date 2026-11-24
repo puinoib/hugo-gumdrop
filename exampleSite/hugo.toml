@@ -1,0 +1,67 @@
+# Example site for the Gumdrop theme.
+#
+# Preview from this directory:
+#   hugo server
+#
+# The theme is imported as a Hugo Module and resolved locally by the `replace`
+# directive in this directory's go.mod, so no checkout folder name has to match
+# and no network access is needed. Requires Go in PATH.
+
+baseURL = "https://example.org/"
+title = "Puinoib"
+enableRobotsTXT = true
+
+[module]
+  [[module.imports]]
+    path = "github.com/puinoib/hugo-gumdrop"
+
+# One taxonomy is enough to show both the term page and the taxonomy list;
+# the theme styles each of them.
+[taxonomies]
+  tag = "tags"
+
+# Six posts over two pages, so the pager is part of the demo rather than a
+# feature nobody sees.
+[pagination]
+  pagerSize = 4
+
+[params]
+  description = "Building and thinking in public. Notes on indie software, craft, and the slow work of making things people actually want. Written by Puinoib, a product maker."
+  homeIntro = "I build things on the web — Product Manager by day, product creator by night. I believe in software that stays out of your way: quiet tools that solve real problems without demanding attention."
+  listTitle = "Recent Posts"
+  listSummaries = true
+  # Home lists this section and nothing else, so /now/ stays out of the
+  # writing stream instead of turning up as a post.
+  mainSections = ["blog"]
+
+[[menu.main]]
+  name = "Blog"
+  pageRef = "/blog"
+  weight = 1
+
+[[menu.main]]
+  name = "Now"
+  pageRef = "/now"
+  weight = 2
+
+[[menu.footer]]
+  name = "RSS"
+  url = "/index.xml"
+  weight = 1
+
+[[menu.footer]]
+  name = "X"
+  url = "https://x.com/puinoib_"
+  weight = 2
+
+[[menu.footer]]
+  name = "Email"
+  url = "mailto:hi@piib.io"
+  weight = 3
+
+# Class-based highlighting. The theme ships assets/css/chroma.css and needs it:
+# with the default noClasses = true, Hugo writes the palette as inline styles,
+# which no stylesheet can override and which fight the light window.
+[markup]
+  [markup.highlight]
+    noClasses = false
