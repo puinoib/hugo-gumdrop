@@ -1,0 +1,428 @@
+/* ==========================================================================
+   Gumdrop — reading
+   --------------------------------------------------------------------------
+   One window holds one article, so this sheet styles what happens inside the
+   glass: the column, the voice, the rhythm between blocks. It adds no frame,
+   no panel and no second title bar. The title at the top of this prose is the
+   window's own; everything below it is text.
+
+   Nothing here restates the chrome. The window, the title bar, the inset and
+   the link contract are set once, in chrome.css, and this sheet inherits
+   them. The meta recipe does appear twice more — a table header and a figure
+   caption — because Markdown gives an author no way to put a class on either.
+   ========================================================================== */
+
+/* --- 1. The column ------------------------------------------------------- */
+
+/* The measure is capped on the prose block, not on the window, so a wider
+   viewport buys margin on the right and never a 130-character line. */
+.gd-prose {
+  max-width: var(--gd-measure);
+  /* The interface face is drawn for labels and sets a shade tight at reading
+     length, so prose switches to its own stack. */
+  font-family: var(--gd-font-prose);
+  /* At 320px one unbroken URL would widen the page instead of the word. Only
+     words that cannot fit at all are broken, and only when they cannot. */
+  overflow-wrap: break-word;
+  /* Clearance before whatever follows the text — tag chips, a pager, a row
+     list — because none of those blocks carry a top margin of their own. When
+     nothing follows, the window's own inset is the only gap that should be
+     there, or the paper ends with a band of empty space under the last line. */
+  margin: 0;
+}
+
+.gd-prose:not(:last-child) { margin-bottom: 26px }
+
+/* The window's 22px inset is the gap at the top of the article. A first block
+   that also carried its own opening margin would read as a second container,
+   and a trailing margin at the end of the last block would leave a gap below
+   the paper's edge. */
+.gd-prose > :first-child { margin-top: 0 }
+.gd-prose > :last-child { margin-bottom: 0 }
+
+/* A highlighted code block arrives wrapped in an element of its own, so the
+   first thing in a prose that opens with code sits one level deeper than the
+   rule above can see. The margin collapses through the wrapper and lands as a
+   gap under the title bar, which is the one gap this window must not have. */
+.gd-prose > :first-child > :first-child { margin-top: 0 }
+
+/* The same at one level down: a margin inside a list item, a quote or a cell
+   would open a gap before its own closing edge. */
+.gd-prose :is(li, dd, blockquote, td) > :last-child { margin-bottom: 0 }
+
+/* Links are deliberately not restyled. The document sets one link contract —
+   the accent branch that carries text, underline only on hover, a 2px
+   underline offset — and every anchor in an article, including the endnote
+   markers, already answers to it. A prose rule here would be the same
+   declaration written twice, and the second copy would be the one that goes
+   stale. */
+
+/* --- 2. Headings --------------------------------------------------------- */
+
+/* The seven-step scale is the whole vocabulary, and prose borrows three of
+   its steps: title for a section, h3 for a subsection, body for a label. A
+   heading is set in the prose face so a section break belongs to the article
+   rather than to the furniture around it. */
+.gd-prose :is(h2, h3, h4, h5, h6) {
+  font-family: var(--gd-font-prose);
+  font-weight: 700;
+  color: var(--gd-text-primary);
+}
+
+/* Body copy runs on a 26px line, so every vertical gap in this sheet is half
+   that line (13px) or one of it (26px). A heading opens a block: a full line
+   above, half a line below, so it binds to the text it introduces and not to
+   the text it closes. */
+.gd-prose h2 {
+  margin: 39px 0 13px;
+  font-size: var(--gd-t-title);
+  line-height: var(--gd-lh-title);
+  letter-spacing: var(--gd-ls-title);
+}
+
+.gd-prose h3 {
+  margin: 26px 0 13px;
+  font-size: var(--gd-t-h3);
+  line-height: var(--gd-lh-h3);
+  letter-spacing: var(--gd-ls-h3);
+}
+
+/* h4 is the bold label, not a third size: the scale has nothing between h3
+   and body, and inventing a rung here would put a heading smaller than the
+   text it introduces. */
+.gd-prose h4 {
+  margin: 26px 0 13px;
+  font-size: var(--gd-t-body);
+  line-height: var(--gd-lh-body);
+}
+
+/* A fifth and sixth level exist in Markdown and the scale has no step left
+   below body. They keep the body size and recede in ink instead, which is the
+   only way down from here that does not shrink reading text below reading
+   size. */
+.gd-prose :is(h5, h6) {
+  margin: 26px 0 13px;
+  font-size: var(--gd-t-body);
+  line-height: var(--gd-lh-body);
+  color: var(--gd-text-secondary);
+}
+
+/* --- 3. Paragraphs and lists --------------------------------------------- */
+
+/* Chrome's 12px paragraph gap is tuned for the short blocks it owns — a
+   notice, a footer line. A column that runs for pages wants the gap to belong
+   to its own line, so it becomes half of one. */
+.gd-prose p { margin: 0 0 13px }
+
+/* A list is indented by exactly one body line, so a wrapped item sits half a
+   line inside its marker and the block keeps the same left rhythm as the
+   prose around it. */
+.gd-prose :is(ul, ol) {
+  margin: 0 0 13px;
+  padding-inline-start: 26px;
+}
+
+/* A nested list at the end of its parent closes with the parent's edge. */
+.gd-prose :is(ul, ol) :is(ul, ol) { margin-bottom: 0 }
+
+/* Markers are tertiary ink: a bullet points at a line, it is not part of it.
+   They also stop competing with the bold and the links in the same column. */
+.gd-prose li::marker { color: var(--gd-text-tertiary) }
+
+/* A definition list is a label above its text: bold term, no indent, so the
+   pair reads as a stack rather than as an outline the width of the column. */
+.gd-prose dl { margin: 0 0 13px }
+.gd-prose dt {
+  margin-top: 13px;
+  font-weight: 700;
+  color: var(--gd-text-primary);
+}
+.gd-prose dt:first-child { margin-top: 0 }
+.gd-prose dd { margin: 0 }
+
+/* --- 4. Quotations ------------------------------------------------------- */
+
+/* A quotation is marked by a rule and by ink, never by a fill: a tinted box
+   would be a second surface inside the window, and the window is the only
+   container this page is allowed. The 3px rule plus 23px of padding indents
+   the quoted line by exactly 26px, one body line. */
+.gd-prose blockquote {
+  margin: 26px 0;
+  padding: 0 0 0 23px;
+  border-left: 3px solid var(--gd-border-strong);
+  color: var(--gd-text-secondary);
+}
+
+/* --- 5. Code ------------------------------------------------------------- */
+
+/* Code is the one place an inset is honest. It is a different material from
+   prose — transcribed, not written — so it gets the sunken surface, a
+   hairline edge and the mono stack. Long lines scroll inside the block: the
+   measure and the window stay exactly where they were. */
+.gd-prose pre {
+  margin: 26px 0;
+  padding: 13px 16px;
+  font-family: var(--gd-font-mono);
+  font-size: var(--gd-t-ui);
+  line-height: var(--gd-lh-ui);
+  color: var(--gd-text-primary);
+  background: var(--gd-surface-2);
+  border: 1px solid var(--gd-hairline);
+  border-radius: var(--gd-radius);
+  overflow-x: auto;
+  /* The 320px guard on words must not reach source: a broken line of code is
+     a different program. Code overflows sideways, in its own scroll box. */
+  overflow-wrap: normal;
+}
+
+/* Inline code changes face and ground, never size: the mono face at body size
+   already sits inside the 26px line box, so a run of it cannot push the
+   leading apart. The tint is the same sunken grey as a block, which is the
+   only neutral ground in the palette that stays light under body ink. */
+.gd-prose code {
+  padding: 1px 3px;
+  font-family: var(--gd-font-mono);
+  background: var(--gd-surface-2);
+  border-radius: var(--gd-radius);
+  color: var(--gd-text-primary);
+}
+
+/* Inside a block the well is the block. A second tint would read as a surface
+   stacked on a surface, which is the layering this page does not do. */
+.gd-prose pre code {
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  color: inherit;
+}
+
+/* --- 6. Tables ----------------------------------------------------------- */
+
+/* Rows are hairlines, never a grid: vertical rules turn a reading table into
+   a spreadsheet. The block scrolls sideways if a row cannot fit, so a wide
+   table never widens the window it sits in. */
+.gd-prose table {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin: 26px 0;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.gd-prose :is(th, td) {
+  padding: 6px 12px;
+  text-align: left;
+  vertical-align: top;
+}
+
+/* The header is the one place in the prose that speaks in the chrome's meta
+   type: it names a column rather than reading as a sentence, and the meta step
+   is the system's voice for naming things. Bottom-aligned so a header that
+   wraps still lands on the row beneath it. */
+.gd-prose th {
+  font-family: var(--gd-font-chrome);
+  font-size: var(--gd-t-meta);
+  line-height: var(--gd-lh-meta);
+  letter-spacing: var(--gd-ls-meta);
+  font-weight: 700;
+  color: var(--gd-text-secondary);
+  vertical-align: bottom;
+  background: var(--gd-surface-2);
+  border-bottom: 1px solid var(--gd-border);
+}
+
+.gd-prose td { border-bottom: 1px solid var(--gd-hairline) }
+
+/* The table ends on paper, not on a rule: a closing hairline would draw a box
+   around three sides of nothing. */
+.gd-prose tr:last-child td { border-bottom: 0 }
+
+/* --- 7. Images and captions ---------------------------------------------- */
+
+/* One hairline and the system radius, so a screenshot sits in the same
+   language as a window without becoming one. Height stays auto: a width cap
+   that stretched an image would be a crop. */
+.gd-prose img {
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--gd-border);
+  border-radius: var(--gd-radius);
+  vertical-align: middle;
+}
+
+.gd-prose figure { margin: 26px 0 }
+
+/* A caption is meta type in tertiary ink: it describes the image, it is not
+   part of the argument. 6px — a quarter of the body line — keeps the two close
+   enough to read as one block. */
+.gd-prose figcaption {
+  margin-top: 6px;
+  font-family: var(--gd-font-chrome);
+  font-size: var(--gd-t-meta);
+  line-height: var(--gd-lh-meta);
+  letter-spacing: var(--gd-ls-meta);
+  color: var(--gd-text-tertiary);
+}
+
+/* --- 8. Rules, marks, superscripts --------------------------------------- */
+
+/* A section break is one hairline with a line of air on each side. No dots,
+   no glyph, no box: the window already supplies more furniture than a break
+   needs. */
+.gd-prose hr {
+  margin: 26px 0;
+  border: 0;
+  border-top: 1px solid var(--gd-border);
+}
+
+/* A highlighter mark, drawn with the only tint in the palette and the same ink
+   it sat on, so highlighting cannot cost contrast. Square ends: a marker
+   stroke has no corners to round. */
+.gd-prose mark {
+  padding: 0 2px;
+  background: var(--gd-accent-tint);
+  color: inherit;
+}
+
+/* A superscript is set on the micro step and given no line box of its own, so
+   an endnote marker can never open the leading of the line it annotates. */
+.gd-prose sup {
+  font-size: var(--gd-t-micro);
+  line-height: 0;
+  vertical-align: super;
+}
+
+/* --- 9. Endnotes --------------------------------------------------------- */
+
+/* The endnote block is the one section the author does not write, so it is the
+   one section allowed a rule of its own: a hairline separates the apparatus
+   from the essay. The step is the UI size because endnotes are consulted, not
+   read in sequence, and secondary ink keeps them behind the argument.
+
+   Hugo wraps this block in a div in some versions and a section in others and
+   draws its own rule above the list; the class is the stable part, and the
+   generated rule is dropped where the block draws the same hairline. */
+.gd-prose .footnotes {
+  margin: 39px 0 0;
+  padding-top: 13px;
+  border-top: 1px solid var(--gd-border);
+  font-size: var(--gd-t-ui);
+  line-height: var(--gd-lh-ui);
+  color: var(--gd-text-secondary);
+}
+
+.gd-prose .footnotes > hr { display: none }
+
+.gd-prose .footnotes ol {
+  margin: 0;
+  padding-inline-start: 22px;
+}
+
+/* One line of separation between notes, not a paragraph gap: at 18px leading
+   a 13px gap already reads as a new block. */
+.gd-prose .footnotes p { margin: 0 0 6px }
+
+/* --- 10. Contents -------------------------------------------------------- */
+
+/* A compact index, not a panel. Chrome's panel header names the block; what
+   this sheet owns is the list under it — no frame, no fill, no second
+   heading, just links one step down from body size so the article keeps the
+   only large type on the page. */
+.gd-toc {
+  /* A heading can be one long token, and the index repeats it verbatim, so it
+     has to break inside the column the same way the heading does. */
+  overflow-wrap: break-word;
+  margin: 0 0 26px;
+}
+
+.gd-toc ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Depth is shown by indent alone. A guide rule per level would draw a third
+   frame inside the window, and a bullet would repeat what the indent says. */
+.gd-toc ul ul { padding-inline-start: 13px }
+
+/* One line per entry. The anchor is a block so the row is a 22px target and
+   the list reads as an index rather than as a paragraph of links; the row's
+   line is set on the anchor, because the item's inherited 26px strut would
+   otherwise space five entries out over the height of a paragraph. */
+.gd-toc a {
+  display: block;
+  padding: 2px 0;
+  font-size: var(--gd-t-ui);
+  line-height: var(--gd-lh-ui);
+}
+
+/* --- 11. The lede -------------------------------------------------------- */
+
+/* The home page's one paragraph of introduction. It steps up to the title
+   size in the prose face — louder than body copy without becoming a second
+   title, since the window already has one.
+
+   Its measure steps down in character units for the same reason: 68 characters
+   at 20px is wider than 68 at 16px, and the lede sits in the same window as
+   the prose beneath it, so the two right edges have to agree. 54ch is 68ch
+   scaled by the size change, which lands within a few pixels of the prose edge
+   without hard-coding a width in pixels. */
+.gd-lede {
+  max-width: 54ch;
+  margin: 0 0 26px;
+  font-family: var(--gd-font-prose);
+  font-size: var(--gd-t-title);
+  line-height: var(--gd-lh-body);
+  letter-spacing: var(--gd-ls-title);
+  color: var(--gd-text-primary);
+}
+
+/* --- 12. Narrow viewports ------------------------------------------------ */
+
+/* At 320px the cell padding and the code inset are the two places where fixed
+   side space is competing with content rather than separating it. Everything
+   else already fits: the measure does not bind, and the two blocks that can
+   grow sideways — a table and a block of code — scroll inside themselves. */
+@media (max-width: 400px) {
+  .gd-prose :is(th, td) { padding: 6px 8px }
+  .gd-prose pre { padding: 13px 12px }
+}
+
+/* --- Contents ------------------------------------------------------------ */
+/* Capped in rem, not ch: this block's type is smaller than the prose it indexes,
+   so a ch-based cap would end it short and give the column two right edges. */
+.gd-toc {
+  max-width: var(--gd-column);
+  margin: 0 0 26px;
+}
+
+/* The contents list is an index, not a second window. The shell's navy strip
+   belongs to a section header inside a window; reused here it outweighed the
+   body text it points at, so it steps down to a quiet label. */
+.gd-toc .gd-panelhead {
+  padding: 0 0 6px;
+  margin: 0 0 8px;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--gd-hairline);
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--gd-text-tertiary);
+  font-size: var(--gd-t-micro);
+  line-height: var(--gd-lh-micro);
+  letter-spacing: var(--gd-ls-micro);
+  text-transform: uppercase;
+  text-shadow: none;
+}
+
+.gd-toc ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-size: var(--gd-t-meta);
+  line-height: 20px;
+}
+.gd-toc li { margin: 0 }
+.gd-toc ul ul { padding-left: 14px }
+.gd-toc a { color: var(--gd-accent-link) }
