@@ -1,0 +1,19 @@
+name = "Gumdrop"
+license = "MIT"
+licenselink = "https://github.com/puinoib/hugo-gumdrop/blob/main/LICENSE"
+description = "A Hugo blog theme paying tribute to the early-2000s Mac OS X Aqua interface: pinstripes, gel buttons, gumdrop traffic lights, zero JavaScript, zero webfonts."
+homepage = "https://github.com/puinoib/hugo-gumdrop"
+demosite = ""
+tags = ["blog", "retro", "aqua", "macos", "skeuomorphic", "light", "minimal", "responsive", "no-js"]
+features = [
+  "One window per article, one window per list",
+  "Aqua materials: pinstripe ground, glass title bars, gel buttons, gumdrop lights",
+  "Zero webfonts, zero JavaScript",
+  "Seven-step type scale with measured contrast",
+  "Tags, RSS, pagination, table of contents",
+]
+min_version = "0.146.0"
+
+[author]
+  name = "puinoib"
+  homepage = "https://puinoib.com/"

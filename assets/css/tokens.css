@@ -1,0 +1,84 @@
+/* ==========================================================================
+   Gumdrop — design tokens
+   --------------------------------------------------------------------------
+   The contract. Every other stylesheet reads from here and nothing else
+   defines a literal colour. Ported from the Aqua visual language spec:
+   pinstripes, gel buttons, gumdrop window lights, zero webfonts.
+
+   Prefix: --gd-*  (gumdrop). Never --aq-*; this is its own system.
+   ========================================================================== */
+
+:root {
+  /* --- Surfaces ------------------------------------------------------- */
+  --gd-surface-0: #e6e9ee;      /* the pinstriped page ground */
+  --gd-surface-1: #f7f8fa;      /* window body */
+  --gd-surface-1-top: #fbfcfd;  /* window body, top of a vertical gradient */
+  --gd-surface-2: #dfe3e9;      /* sunken wells, code blocks, table heads */
+  --gd-white: #ffffff;
+
+  /* --- Text ----------------------------------------------------------- */
+  --gd-text-primary: #1f2328;
+  --gd-text-secondary: #474d55;
+  --gd-text-tertiary: #5f666f;
+
+  /* --- Lines ---------------------------------------------------------- */
+  --gd-border: #c4c9d1;
+  --gd-border-strong: #a9afb8;
+  --gd-border-control: #767e89;
+  --gd-hairline: #cfd4da;
+
+  /* --- Accent --------------------------------------------------------- */
+  /* Four branches, not one colour. Each carries a different contrast job. */
+  --gd-accent: #2f7de0;         /* hue source; carries no body text */
+  --gd-accent-fill: #1f66c8;    /* any fill under white text */
+  --gd-accent-link: #175fb8;    /* body-size links */
+  --gd-accent-link-lg: #2f7de0; /* ONLY >=24px, or >=18.66px + bold */
+  --gd-accent-hover: #0f4f96;
+  --gd-accent-tint: #d9e9fb;    /* selected rows, hover wash */
+  --gd-focus-ring: #2b7fd4;
+
+  /* --- Geometry ------------------------------------------------------- */
+  --gd-radius: 4px;
+  --gd-wrap: 860px;             /* page container */
+  --gd-measure: 68ch;           /* maximum prose line length */
+
+  /* --- Type stacks ---------------------------------------------------- */
+  /* Latin MUST come before CJK, or Chinese text falls into Latin metrics
+     and English falls into full-width CJK metrics. Zero webfonts. */
+  --gd-font-chrome: "Lucida Grande", "Lucida Sans Unicode", "Helvetica Neue",
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC",
+    Geneva, Verdana, sans-serif;
+  --gd-font-prose: "Helvetica Neue", Helvetica, "Segoe UI", system-ui,
+    "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC",
+    Arial, sans-serif;
+  --gd-font-mono: ui-monospace, "SF Mono", Menlo, Monaco, "Cascadia Mono",
+    "Roboto Mono", "PingFang SC", monospace;
+
+  /* --- Type scale: seven steps, no more ------------------------------- */
+  /* Chrome owns display/title/ui/meta/micro. Prose owns h3/body. */
+  --gd-t-display: 32px;
+  --gd-lh-display: 38px;
+  --gd-ls-display: -0.8px;
+
+  --gd-t-title: 20px;
+  --gd-lh-title: 24px;
+  --gd-ls-title: -0.35px;
+
+  --gd-t-h3: 17px;
+  --gd-lh-h3: 24px;
+  --gd-ls-h3: -0.1px;
+
+  --gd-t-body: 16px;
+  --gd-lh-body: 26px;
+
+  --gd-t-ui: 13px;
+  --gd-lh-ui: 18px;
+
+  --gd-t-meta: 12px;
+  --gd-lh-meta: 16px;
+  --gd-ls-meta: 0.1px;
+
+  --gd-t-micro: 11px;
+  --gd-lh-micro: 14px;
+  --gd-ls-micro: 0.4px;
+}
