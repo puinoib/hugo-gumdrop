@@ -1,0 +1,41 @@
+{{- /*
+  Site header: brand plus the segmented primary navigation.
+
+  Context: the current page. Menu entries come from site.Menus.main, in
+  config order — a real list of links, so the tab order is the reading order
+  and no arrow-key roving is needed.
+
+  The current entry is marked aria-current="page"; an ancestor entry (a post
+  lighting up its section) gets aria-current="true", and the stylesheet gives
+  both the same navy glass. External entries open in a new tab and say so
+  with rel="noopener" rather than trapping the back button.
+*/ -}}
+{{- $page := . -}}
+{{- $baseHost := "" -}}
+{{- with site.BaseURL }}{{ $baseHost = (urls.Parse .).Host }}{{ end -}}
+<header class="gd-site-head">
+  <div class="gd-wrap">
+    <div class="gd-head-row">
+      <a class="gd-brand" href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a>
+      {{- with site.Menus.main }}
+      <nav class="gd-tabs" aria-label="Primary">
+        {{- range . }}
+          {{- $entry := . -}}
+          {{- $external := false -}}
+          {{- with $entry.URL -}}
+            {{- $host := (urls.Parse .).Host -}}
+            {{- $external = and $host (ne $host $baseHost) -}}
+          {{- end -}}
+          {{- $current := false -}}
+          {{- $ancestor := false -}}
+          {{- with $page -}}
+            {{- $current = .IsMenuCurrent "main" $entry -}}
+            {{- $ancestor = .HasMenuCurrent "main" $entry -}}
+          {{- end -}}
+        <a href="{{ $entry.URL }}"{{ if $external }} target="_blank" rel="noopener"{{ end }}{{ if $current }} aria-current="page"{{ else if $ancestor }} aria-current="true"{{ end }}>{{ $entry.Name }}</a>
+        {{- end }}
+      </nav>
+      {{- end }}
+    </div>
+  </div>
+</header>

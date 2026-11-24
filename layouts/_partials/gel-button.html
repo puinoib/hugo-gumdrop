@@ -1,0 +1,39 @@
+{{- /*
+  Gel button. One control, two shapes: a link when there is a destination and
+  a button when there is an action, because neither can stand in for the other
+  in the accessibility tree.
+
+  Context — a dict:
+    "label"    "Read the docs"                 required
+    "href"     "/about/"                       optional; no href = <button>
+    "variant"  "primary" | "secondary"         default "primary"
+    "size"     "sm" | "md" | "lg"              default "md"
+    "external" true|false                      default false
+    "type"     "button"                        <button> only, default "button"
+
+  Only non-default modifiers are emitted, so the class list never carries a
+  name that no rule answers to.
+*/ -}}
+{{- $ctx := . | default (dict) -}}
+{{- $label := "" -}}
+{{- with $ctx.label }}{{ $label = . }}{{ end -}}
+{{- $href := "" -}}
+{{- with $ctx.href }}{{ $href = . }}{{ end -}}
+{{- $variant := "primary" -}}
+{{- with $ctx.variant }}{{ $variant = . }}{{ end -}}
+{{- $size := "md" -}}
+{{- with $ctx.size }}{{ $size = . }}{{ end -}}
+{{- $type := "button" -}}
+{{- with $ctx.type }}{{ $type = . }}{{ end -}}
+{{- $external := false -}}
+{{- if isset $ctx "external" }}{{ $external = $ctx.external }}{{ end -}}
+
+{{- $class := "gd-btn" -}}
+{{- if eq $variant "secondary" }}{{ $class = printf "%s gd-btn--secondary" $class }}{{ end -}}
+{{- if eq $size "lg" }}{{ $class = printf "%s gd-btn--lg" $class -}}
+{{- else if eq $size "sm" }}{{ $class = printf "%s gd-btn--sm" $class }}{{ end -}}
+{{- if $href -}}
+<a class="{{ $class }}" href="{{ $href }}"{{ if $external }} target="_blank" rel="noopener"{{ end }}>{{ $label }}</a>
+{{- else -}}
+<button class="{{ $class }}" type="{{ $type }}">{{ $label }}</button>
+{{- end -}}

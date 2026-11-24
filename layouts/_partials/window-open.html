@@ -1,0 +1,63 @@
+{{- /*
+  Opens one window. Every article and every list lives in exactly one; the
+  reading is the window, not something inside it.
+
+  Context — a dict:
+    "title"  "Posts"        required
+    "count"  "12"           optional right-aligned caption
+    "tag"    "h1"|"h2"|"h3" default "h2"
+    "id"     "posts"        optional; also names the body for aria-controls
+    "class"  "extra"        optional extra classes on the section
+    "body"   true|false     default true; false when the caller supplies its
+                            own body element and will close it itself
+    "lights" (dict "variant" "collapsible" "open" true)
+             optional; a plain string is also accepted, so "collapsible" works
+
+  Never closes the section — window-close.html does that, and it needs the
+  same "body" flag to emit the matching number of closing tags.
+*/ -}}
+{{- $ctx := . | default (dict) -}}
+{{- $title := "" -}}
+{{- with $ctx.title }}{{ $title = . }}{{ end -}}
+{{- $count := "" -}}
+{{- with $ctx.count }}{{ $count = . }}{{ end -}}
+{{- $tag := "h2" -}}
+{{- with $ctx.tag }}{{ $tag = . }}{{ end -}}
+{{- $id := "" -}}
+{{- with $ctx.id }}{{ $id = . }}{{ end -}}
+{{- /* A window that is not named is not a landmark, so an id is derived from
+       the title when the caller does not supply one. An explicit id still
+       wins: it is the only way to keep a stable anchor when a title changes. */ -}}
+{{- if not $id }}{{ $id = $title | anchorize }}{{ end -}}
+{{- $extra := "" -}}
+{{- with $ctx.class }}{{ $extra = . }}{{ end -}}
+{{- $body := true -}}
+{{- if isset $ctx "body" }}{{ $body = $ctx.body }}{{ end -}}
+
+{{- /* The lights group defaults to inert. If an id is known, the collapsible
+       lamp points at the body this partial emits, so the caller does not have
+       to reconstruct the id string. */ -}}
+{{- $lights := dict "variant" "inactive" -}}
+{{- if reflect.IsMap $ctx.lights -}}
+  {{- $lights = $ctx.lights -}}
+{{- else if $ctx.lights -}}
+  {{- $lights = dict "variant" $ctx.lights -}}
+{{- end -}}
+{{- if and $id (not (isset $lights "controls")) -}}
+  {{- $lights = merge $lights (dict "controls" (printf "%s-body" $id)) -}}
+{{- end -}}
+
+<section class="gd-window{{ with $extra }} {{ . }}{{ end }}"{{ with $id }} id="{{ . }}" aria-labelledby="{{ . }}-title"{{ end }}>
+  <div class="gd-titlebar">
+    {{ partial "traffic-lights.html" $lights }}
+    {{- /* Branched rather than interpolated: Go's html/template escapes a
+           dynamically built element name, so the heading would ship as visible
+           text and the page would carry no h1 at all. */ -}}
+    {{- if eq $tag "h1" }}<h1{{ with $id }} id="{{ . }}-title"{{ end }}>{{ $title }}</h1>
+    {{- else if eq $tag "h3" }}<h3{{ with $id }} id="{{ . }}-title"{{ end }}>{{ $title }}</h3>
+    {{- else }}<h2{{ with $id }} id="{{ . }}-title"{{ end }}>{{ $title }}</h2>{{ end }}
+    {{- with $count }}<span class="gd-count">{{ . }}</span>{{ end }}
+  </div>
+  {{- if $body }}
+  <div class="gd-body"{{ with $id }} id="{{ . }}-body"{{ end }}>
+  {{- end }}

@@ -1,0 +1,14 @@
+{{- /*
+  Closes what window-open.html opened. The "body" flag decides whether one
+  or two closing tags are due, so a caller that supplied its own body element
+  gets only the section closed.
+
+  Context — a dict with the same "body" value passed to window-open.html.
+*/ -}}
+{{- $ctx := . | default (dict) -}}
+{{- $body := true -}}
+{{- if isset $ctx "body" }}{{ $body = $ctx.body }}{{ end -}}
+{{- if $body }}
+  </div>
+{{- end }}
+</section>

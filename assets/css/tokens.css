@@ -2,8 +2,8 @@
    Gumdrop — design tokens
    --------------------------------------------------------------------------
    The contract. Every other stylesheet reads from here and nothing else
-   defines a literal colour. Ported from the Aqua visual language spec:
-   pinstripes, gel buttons, gumdrop window lights, zero webfonts.
+   defines a literal colour. What it feeds: pinstripes, gel buttons and gumdrop
+   window lights, with zero webfonts.
 
    Prefix: --gd-*  (gumdrop). Never --aq-*; this is its own system.
    ========================================================================== */
@@ -41,6 +41,10 @@
   --gd-radius: 4px;
   --gd-wrap: 860px;             /* page container */
   --gd-measure: 68ch;           /* maximum prose line length */
+  /* The same column in a unit that does not move with font size. A chrome-scale
+     block inheriting --gd-measure would resolve ch against its own smaller type
+     and end short of the prose, giving the page two different right edges. */
+  --gd-column: 38rem;
 
   /* --- Type stacks ---------------------------------------------------- */
   /* Latin MUST come before CJK, or Chinese text falls into Latin metrics

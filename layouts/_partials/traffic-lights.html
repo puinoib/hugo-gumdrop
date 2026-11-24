@@ -1,0 +1,46 @@
+{{- /*
+  Window lights.
+
+  Context — a dict:
+    "variant"  "inactive" | "collapsible"   (default "inactive")
+    "controls" "some-id"   collapsible only: the region the lamp opens
+    "open"     true|false  collapsible only: initial state
+    "label"    "Toggle"    collapsible only: accessible name for the lamp
+
+  Nothing here is a control unless it acts like one. A content window is not
+  an active window, so the decorative group is aria-hidden, carries no colour
+  (colour on a title bar is an affordance) and cannot take a pointer.
+
+  The collapsible group is a real disclosure, not a button-shaped promise: the
+  amber lamp is a <summary>, so the browser focuses it, opens it with Enter or
+  Space, and reports aria-expanded from details[open] without a line of
+  JavaScript. Writing aria-expanded by hand would freeze it at the initial
+  value, which is worse than not writing it at all.
+*/ -}}
+{{- $ctx := . | default (dict) -}}
+{{- $variant := "inactive" -}}
+{{- with $ctx.variant }}{{ $variant = . }}{{ end -}}
+{{- if eq $variant "collapsible" -}}
+  {{- $controls := "" -}}
+  {{- with $ctx.controls }}{{ $controls = . }}{{ end -}}
+  {{- $label := "Toggle details" -}}
+  {{- with $ctx.label }}{{ $label = . }}{{ end -}}
+  {{- $open := false -}}
+  {{- if isset $ctx "open" }}{{ $open = $ctx.open }}{{ end -}}
+  {{- /* A div, not a span: the disclosure inside is flow content and a span
+         may only hold phrasing content. The class, not the element, is the
+         contract. */ -}}
+  <div class="gd-lights gd-lights--live">
+    <span class="gd-light gd-light--close gd-light--inactive"></span>
+    <details class="gd-fold"{{ if $open }} open{{ end }}>
+      <summary class="gd-light gd-light--min gd-light--live" aria-label="{{ $label }}"{{ with $controls }} aria-controls="{{ . }}"{{ end }}></summary>
+    </details>
+    <span class="gd-light gd-light--zoom gd-light--inactive"></span>
+  </div>
+{{- else -}}
+  <span class="gd-lights gd-lights--inactive" aria-hidden="true">
+    <span class="gd-light gd-light--close"></span>
+    <span class="gd-light gd-light--min"></span>
+    <span class="gd-light gd-light--zoom"></span>
+  </span>
+{{- end -}}

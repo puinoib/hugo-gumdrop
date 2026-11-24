@@ -1,0 +1,32 @@
+{{- /*
+  Footer. Two lines of chrome, never three: the copyright, and whatever the
+  site put in site.Menus.footer.
+
+  Context: the current page, unused except so that every template can call
+  this partial with "." without thinking.
+
+  The copyright falls back to the year line so a site that configures nothing
+  still gets a correct one.
+*/ -}}
+<div class="gd-wrap">
+  <footer class="gd-footer">
+    <p>
+      {{- with site.Params.copyright }}{{ . }}
+      {{- else }}{{ with site.Copyright }}{{ . }}
+      {{- else }}© {{ now.Year }} {{ site.Title }}{{ end }}{{ end -}}
+    </p>
+    {{- with site.Menus.footer }}
+    <nav aria-label="Footer">
+      {{- range . }}
+        {{- $external := false -}}
+        {{- with .URL -}}
+          {{- $baseHost := (urls.Parse site.BaseURL).Host -}}
+          {{- $host := (urls.Parse .).Host -}}
+          {{- $external = and $host (ne $host $baseHost) -}}
+        {{- end -}}
+      <a href="{{ .URL }}"{{ if $external }} target="_blank" rel="noopener"{{ end }}>{{ .Name }}</a>
+      {{- end }}
+    </nav>
+    {{- end }}
+  </footer>
+</div>
