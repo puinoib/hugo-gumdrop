@@ -1,0 +1,20 @@
+<!doctype html>
+{{/* LanguageCode is deprecated in Hugo 0.158+; Locale carries the same value
+     and is stricter where a site mirrors content across regions. */}}
+<html lang="{{ site.Language.Locale | default site.Language.Lang | default "en" }}">
+  <head>
+    {{ partial "head.html" . }}
+  </head>
+  <body>
+    {{/* First in the body on purpose: a keyboard user should not tab through the
+         tab nav to reach the page they asked for. */}}
+    <a class="gd-skip" href="#main">Skip to content</a>
+    {{ partial "site-header.html" . }}
+    <main id="main">
+      <div class="gd-wrap">
+        {{ block "main" . }}{{ end }}
+      </div>
+    </main>
+    {{ partial "footer.html" . }}
+  </body>
+</html>

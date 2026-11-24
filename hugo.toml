@@ -2,5 +2,5 @@
 # version, and as a plain theme for `git submodule` users.
 [module]
   [module.hugoVersion]
-    min = "0.146.0"
+    min = "0.158.0"
     extended = false

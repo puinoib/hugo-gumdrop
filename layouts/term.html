@@ -1,0 +1,23 @@
+{{ define "main" }}
+{{- $paginator := .Paginator -}}
+{{- $window := dict "title" .Title "tag" "h1" "count" (printf "%d" $paginator.TotalNumberOfElements) -}}
+{{ partial "window-open.html" $window }}
+
+  {{- with .Content }}
+  <div class="gd-prose">{{ . }}</div>
+  {{- end }}
+
+  {{- with $paginator.Pages }}
+  <div class="gd-rows">
+    {{- range . }}{{ partial "post-row.html" (dict "page" .) }}{{ end }}
+  </div>
+  {{- end }}
+
+  {{- if and (eq $paginator.TotalNumberOfElements 0) (not .Content) }}
+  <p class="gd-notice">Nothing is tagged this way yet.</p>
+  {{- end }}
+
+  {{ partial "pagination.html" $ }}
+
+{{ partial "window-close.html" $window }}
+{{ end }}

@@ -1,0 +1,56 @@
+{{ define "main" }}
+{{/* One window per article: the title bar is the h1, so the prose below must
+     never open with one. */}}
+{{- $date := "" -}}
+{{- if not .Date.IsZero -}}{{ $date = .Date.Format "2006-01-02" }}{{ end -}}
+{{- $window := dict "title" .Title "tag" "h1" "count" $date "id" "article" "class" "gd-article" -}}
+{{ partial "window-open.html" $window }}
+
+  {{/* The dateline carries the date and the reading time only. Terms appear
+       once, as chips after the prose; printing them here as well would say the
+       same thing twice inside a single window. */}}
+  {{- if or $date .ReadingTime }}
+  <p class="gd-meta gd-meta--article">
+    {{- with $date }}
+    <time datetime="{{ . }}">{{ . }}</time>
+    {{- end }}
+    {{- if and $date .ReadingTime }} · {{ end }}
+    {{- if .ReadingTime }}{{ .ReadingTime }} min{{ end }}
+  </p>
+  {{- end }}
+
+  {{/* On by default: a long essay earns a contents list, a short note does
+       not, and toc.html already knows the difference. */}}
+  {{- if ne site.Params.toc false }}
+    {{ partial "toc.html" (dict "page" .) }}
+  {{- end }}
+
+  <div class="gd-prose">{{ .Content }}</div>
+
+  {{ partial "taxonomy-links.html" (dict "page" .) }}
+
+  {{/* Next is the newer post and Prev the older one, so the labels follow
+       freshness rather than the field names. Both are section-scoped: a
+       standalone page such as /now/ sits in the root section and must not be
+       handed the blog's previous post as its "Older" link. */}}
+  {{- $older := .PrevInSection -}}
+  {{- $newer := .NextInSection -}}
+  {{- if or $older $newer }}
+  <nav class="gd-pagination" aria-label="Post navigation">
+    {{- with $older }}
+    <a href="{{ .RelPermalink }}" rel="prev">
+      <span class="gd-meta">Older</span>
+      <span>{{ .Title }}</span>
+    </a>
+    {{- end }}
+    {{- with $newer }}
+    <a href="{{ .RelPermalink }}" rel="next">
+      <span class="gd-meta">Newer</span>
+      <span>{{ .Title }}</span>
+    </a>
+    {{- end }}
+  </nav>
+  {{- end }}
+
+{{ partial "window-close.html" $window }}
+{{ end }}

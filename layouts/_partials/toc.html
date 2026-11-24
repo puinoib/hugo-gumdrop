@@ -1,0 +1,9 @@
+{{- $page := .page -}}
+{{/* Hugo always renders a TableOfContents wrapper, even for pages with no
+     headings, so emptiness has to be measured on the fragments instead. */}}
+{{- if gt (len $page.Fragments.Identifiers) 1 }}
+<div class="gd-toc">
+  <h2 class="gd-panelhead">Contents</h2>
+  {{ $page.TableOfContents }}
+</div>
+{{- end }}

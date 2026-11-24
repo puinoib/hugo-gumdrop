@@ -1,0 +1,61 @@
+{{ define "main" }}
+{{- /* Home lists the site's main sections rather than every page in the
+       repository: a site with a /posts blog and a /docs manual would otherwise
+       braid both into one stream. Hugo resolves mainSections from params when
+       present and otherwise picks the heaviest section. */ -}}
+{{- $pages := site.RegularPages -}}
+{{- with site.MainSections }}{{ $pages = where site.RegularPages "Section" "in" . }}{{ end -}}
+{{- $paginator := .Paginate $pages -}}
+{{/* One window for the home page: an intro, then the writing it introduces.
+     The second window is a list, never one window per post. Pager two and up
+     are archive pages, so the hero stays on page one. */}}
+{{- if eq $paginator.PageNumber 1 }}
+{{/* A bare title bar beats an empty body: when there is nothing to say, the
+     window opens without one and the close has to agree. */}}
+{{- $hasIntro := or site.Params.description site.Params.homeIntro site.Params.ctas -}}
+{{- $intro := dict "title" site.Title "tag" "h1" "body" (not (not $hasIntro)) -}}
+{{ partial "window-open.html" $intro }}
+
+  {{- with site.Params.description }}
+  <p class="gd-lede">{{ . }}</p>
+  {{- end }}
+
+  {{- with site.Params.homeIntro }}
+  <div class="gd-prose">{{ $.RenderString (dict "display" "block") . }}</div>
+  {{- end }}
+
+  {{/* Calls to action come from params, not from the tab nav: repeating the
+       tabs as buttons would say nothing new. The chip row is the one existing
+       flex row in the sheet, so it spaces a pair of buttons without inventing
+       a class for two elements. */}}
+  {{- with site.Params.ctas }}
+  <div class="gd-chips">
+    {{- range $i, $cta := . }}
+      {{- $args := dict "label" $cta.label "href" $cta.href "external" $cta.external -}}
+      {{- if $cta.variant -}}
+        {{- $args = merge $args (dict "variant" $cta.variant) -}}
+      {{- else if eq $i 0 -}}
+        {{- $args = merge $args (dict "variant" "primary") -}}
+      {{- end -}}
+      {{ partial "gel-button.html" $args }}
+    {{- end }}
+  </div>
+  {{- end }}
+
+{{ partial "window-close.html" $intro }}
+{{- end }}
+
+{{- with $paginator.Pages }}
+  {{/* The intro owns the h1 on page one. Once it is gone, the list title has
+       to carry it, or the page would open at the second level. */}}
+  {{- $tag := "h2" -}}
+  {{- if gt $paginator.PageNumber 1 }}{{ $tag = "h1" }}{{ end -}}
+  {{- $writing := dict "title" (site.Params.listTitle | default "Writing") "tag" $tag "count" (printf "%d" $paginator.TotalNumberOfElements) -}}
+  {{ partial "window-open.html" $writing }}
+  <div class="gd-rows">
+    {{- range . }}{{ partial "post-row.html" (dict "page" .) }}{{ end }}
+  </div>
+  {{ partial "pagination.html" $ }}
+  {{ partial "window-close.html" $writing }}
+{{- end }}
+{{ end }}

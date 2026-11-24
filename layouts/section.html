@@ -1,0 +1,31 @@
+{{ define "main" }}
+{{- $paginator := .Paginator -}}
+{{/* A count of zero is not a caption, it is a correction. A section that holds
+     prose and no child pages gets a bare title bar instead of a "0" badge. */}}
+{{- $count := "" -}}
+{{- if gt $paginator.TotalNumberOfElements 0 -}}
+  {{- $count = printf "%d" $paginator.TotalNumberOfElements -}}
+{{- end -}}
+{{- $window := dict "title" .Title "tag" "h1" "count" $count -}}
+{{ partial "window-open.html" $window }}
+
+  {{/* Section prose sits above its rows inside the same window: a list is one
+       document, and an intro is not a second window. */}}
+  {{- with .Content }}
+  <div class="gd-prose">{{ . }}</div>
+  {{- end }}
+
+  {{- with $paginator.Pages }}
+  <div class="gd-rows">
+    {{- range . }}{{ partial "post-row.html" (dict "page" .) }}{{ end }}
+  </div>
+  {{- end }}
+
+  {{- if and (eq $paginator.TotalNumberOfElements 0) (not .Content) }}
+  <p class="gd-notice">Nothing has been posted here yet.</p>
+  {{- end }}
+
+  {{ partial "pagination.html" $ }}
+
+{{ partial "window-close.html" $window }}
+{{ end }}

@@ -1,0 +1,16 @@
+{{- $page := .page -}}
+{{/* Taxonomy names are not known ahead of time, so walk the configured
+     taxonomies and ask the page which terms it belongs to. */}}
+{{- $terms := slice -}}
+{{- range $taxonomy, $_ := site.Taxonomies -}}
+  {{- range $page.GetTerms $taxonomy -}}
+    {{- $terms = $terms | append . -}}
+  {{- end -}}
+{{- end -}}
+{{- with $terms }}
+<div class="gd-chips">
+  {{- range . }}
+  <a class="gd-chip" href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>
+  {{- end }}
+</div>
+{{- end }}

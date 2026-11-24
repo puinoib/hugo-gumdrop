@@ -1,0 +1,14 @@
+{{- $paginator := .Paginator -}}
+{{- if gt $paginator.TotalPages 1 }}
+{{/* The stylesheet styles anchors inside .gd-pagination as rows, so the links
+     stay bare: a .gd-row class here would draw a second top hairline. */}}
+<nav class="gd-pagination" aria-label="Pagination">
+  {{- with $paginator.Prev }}
+  <a href="{{ .URL }}" rel="prev"><span>← Newer</span></a>
+  {{- end }}
+  {{- with $paginator.Next }}
+  <a href="{{ .URL }}" rel="next"><span>Older →</span></a>
+  {{- end }}
+  <p class="gd-meta">Page {{ $paginator.PageNumber }} of {{ $paginator.TotalPages }}</p>
+</nav>
+{{- end }}

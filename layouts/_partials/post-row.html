@@ -1,0 +1,20 @@
+{{- with .page -}}
+{{/* One row is one link. The date is a direct child so the stylesheet's fixed
+     column keeps every title on the same x; the rest is one hit target. */}}
+<a class="gd-row" href="{{ .RelPermalink }}">
+  {{- if .Date.IsZero -}}
+  <span aria-hidden="true"></span>
+  {{- else -}}
+  <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
+  {{- end -}}
+  <div>
+    <span>{{ .Title }}</span>
+    {{- if site.Params.listSummaries -}}
+      {{- with .Summary }}
+    <div class="gd-meta">{{ . | plainify | htmlUnescape | replaceRE "\\s+" " " | strings.TrimSpace | truncate 160 }}</div>
+      {{- end -}}
+    {{- end }}
+  </div>
+  <span>{{ if .ReadingTime }}{{ .ReadingTime }} min{{ end }}</span>
+</a>
+{{- end -}}

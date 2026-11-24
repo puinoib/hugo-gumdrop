@@ -1,0 +1,50 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+{{/* Title: page then site, except on home and except when a page already
+     carries the site title. Repeating it reads like a bug in the tab. */}}
+{{- $siteTitle := site.Title -}}
+{{- $title := $siteTitle -}}
+{{- if and (not .IsHome) .Title (ne .Title $siteTitle) -}}
+  {{- $title = printf "%s · %s" .Title $siteTitle -}}
+{{- end -}}
+<title>{{ $title }}</title>
+
+{{/* Summary arrives as HTML with block breaks, and a meta tag has one line. */}}
+{{- $description := "" -}}
+{{- with site.Params.description -}}{{ $description = . | plainify | htmlUnescape | replaceRE "\\s+" " " | strings.TrimSpace }}{{ end -}}
+{{- with .Summary -}}{{ $description = . | plainify | htmlUnescape | replaceRE "\\s+" " " | strings.TrimSpace | truncate 200 }}{{ end -}}
+{{- with .Description -}}{{ $description = . | plainify | htmlUnescape | replaceRE "\\s+" " " | strings.TrimSpace }}{{ end -}}
+{{- with $description }}
+<meta name="description" content="{{ . }}">
+{{- end }}
+
+<link rel="canonical" href="{{ .Permalink }}">
+<meta property="og:title" content="{{ .Title | default $siteTitle }}">
+{{- with $description }}
+<meta property="og:description" content="{{ . }}">
+{{- end }}
+<meta property="og:type" content="{{ if .IsPage }}article{{ else }}website{{ end }}">
+<meta property="og:url" content="{{ .Permalink }}">
+{{/* The theme ships no images, so a summary card is the only honest one. */}}
+<meta name="twitter:card" content="summary">
+
+{{/* Regular pages carry no feed of their own, so fall back to the site feed;
+     otherwise discovery only works on list pages. */}}
+{{- $feed := .OutputFormats.Get "rss" -}}
+{{- if not $feed -}}{{ $feed = site.Home.OutputFormats.Get "rss" }}{{ end -}}
+{{- with $feed }}
+<link rel="alternate" type="{{ .MediaType.Type }}" href="{{ .RelPermalink }}" title="{{ site.Title }}">
+{{- end }}
+
+{{/* One bundle, ordered: tokens define the custom properties the other two
+     read, so concatenation order is load-bearing. */}}
+{{- /* Resolved one path at a time and skipped when absent: a bare
+       resources.Get returns nil, and Concat fails the whole build on a nil
+       element. A theme user who drops a sheet should lose a style, not the site. */ -}}
+{{- $styles := slice -}}
+{{- range slice "css/tokens.css" "css/chrome.css" "css/reading.css" "css/chroma.css" -}}
+  {{- with resources.Get . }}{{ $styles = $styles | append . }}{{ end -}}
+{{- end -}}
+{{- $bundle := $styles | resources.Concat "css/gumdrop.css" | minify | fingerprint -}}
+<link rel="stylesheet" href="{{ $bundle.RelPermalink }}" integrity="{{ $bundle.Data.Integrity }}">
