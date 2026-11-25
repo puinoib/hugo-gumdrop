@@ -92,7 +92,15 @@
 
   /* --- Geometry ------------------------------------------------------- */
   --gd-radius: 4px;
-  --gd-wrap: 860px;             /* page container */
+  /* The container is the reading column plus its two insets, and nothing more.
+     It was 860px around a 605px column, which left 171px of dead white inside
+     every window body — a reader who has never heard of Aqua still sees a form
+     with a field missing, and no amount of fidelity elsewhere fixes that
+     impression. No HIG regulates line length (measured: none of five editions
+     mention measure), so this number is a typographic decision rather than a
+     copied one, and the column wins it.
+       605 column + 2x20 window inset + 2x10 page gutter = 665 */
+  --gd-wrap: 665px;             /* page container */
   --gd-measure: 68ch;           /* maximum prose line length */
   /* The same column in a unit that does not move with font size. A chrome-scale
      block inheriting --gd-measure would resolve ch against its own smaller type

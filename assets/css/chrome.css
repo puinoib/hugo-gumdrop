@@ -180,17 +180,27 @@ a:hover {
    takes it to #94a1b0, and the 13px bold title and the 12px count both hold
    6.02:1 there. The same stop measured 6.68 without the stripes, so the
    texture costs 0.66 of a ratio against a 4.5 floor. */
+/* 22px, 20px inset, a 4px stripe period — the three numbers a Mac window is
+   recognised by, measured off a 1:1 screenshot of 10.1/10.3. The bar was 28px,
+   which sat 27% taller than Apple's and forced the lamps down to two fifths of
+   its height instead of the near three fifths they occupy in the original.
+
+   Grid, not flex, because the title has to be centred in the *bar* rather than
+   left-aligned beside the lamps. Three columns of `1fr auto 1fr` give the title
+   its own optical centre regardless of how wide the count on the right happens
+   to be, which flex cannot do without measuring the two ends. */
 .gd-titlebar {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  gap: 10px;
-  height: 28px;
-  padding: 0 10px;
+  gap: 12px;
+  height: 22px;
+  padding: 0 20px;
   background:
     repeating-linear-gradient(
       to bottom,
       rgba(24, 36, 54, .065) 0 1px,
-      rgba(24, 36, 54, 0) 1px 3px),
+      rgba(24, 36, 54, 0) 1px 4px),
     linear-gradient(
       to bottom,
       #dbe2e9 0%, #c3ccd6 18%, #adb9c5 47%, #9daab8 53%,
@@ -209,6 +219,8 @@ a:hover {
 .gd-titlebar h1,
 .gd-titlebar h2,
 .gd-titlebar h3 {
+  grid-column: 2;
+  justify-self: center;
   min-width: 0;
   margin: 0;
   font-size: var(--gd-t-ui);
@@ -226,8 +238,9 @@ a:hover {
    at the darkest stop under the pinstripe — measured, not carried over from
    the flat bar, which was 6.68. */
 .gd-count {
-  flex: 0 0 auto;
-  margin-left: auto;
+  grid-column: 3;
+  justify-self: end;
+  white-space: nowrap;
   font-size: var(--gd-t-meta);
   font-weight: 400;
   letter-spacing: var(--gd-ls-meta);
@@ -236,18 +249,20 @@ a:hover {
 }
 
 .gd-lights {
+  grid-column: 1;
+  justify-self: start;
   display: flex;
   flex: 0 0 auto;
   align-items: center;
-  gap: 5px;
+  gap: 8px;
 }
 
 /* 11px lamps with a highlight at 34% 28%: the light source sits above and
    left of centre, and that offset is the whole skeuomorphism. All four lamps
    share it so a group reads as one piece of chrome. */
 .gd-light {
-  width: 11px;
-  height: 11px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
   border: 1px solid rgba(0, 0, 0, .42);
   background: radial-gradient(circle at 34% 28%,
@@ -283,7 +298,16 @@ a:hover {
 .gd-lights--inactive .gd-light,
 .gd-lights--live > .gd-light:not(.gd-light--live),
 .gd-light--inactive {
-  filter: saturate(.45) brightness(1.04);
+  /* Neutral grey with no hue at all, which is what Apple's unfocused lamps
+     were — sampled off 10.3 at 140/176/195, three lamps the same colour. A
+     `saturate(.45)` filter kept a tint of each lamp's own hue, so every window
+     on every page showed a state Aqua never had: not lit, but still coloured,
+     which reads as "disabled button" rather than as "this window is not the
+     active one". The gradient is written out rather than filtered because a
+     filter cannot remove a hue, only reduce it. */
+  background: radial-gradient(circle at 34% 28%,
+    #c8d3de 0%, #b0becb 45%, #8ca0b3 100%);
+  filter: none;
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .14);
 }
 
@@ -351,7 +375,9 @@ a:hover {
 }
 
 .gd-body {
-  padding: 22px;
+  /* 20px, Apple's 2004 window margin, not the 22 that was here — a number with
+     no source that made the container arithmetic come out wrong by two. */
+  padding: 20px;
   /* Lit from the top, finishing inside 60px so that a long article sits on
      flat paper instead of the middle of a ramp. */
   background: linear-gradient(to bottom,
@@ -571,10 +597,14 @@ a:hover {
 /* The bottom padding is the gap to the first window: baseof owns <main> and
    does not pad it, so if this partial does not, the first window sits flush
    against the tabs. */
+/* The header is a toolbar, so it is short and the tab row sits on its bottom
+   edge rather than floating in the middle of it. It was 22px of padding above
+   and 24 below a 27px row — a 74px band whose extra height only made the tabs
+   look stranded above the content they name. */
 .gd-site-head {
-  padding: 22px 0 24px;
+  padding: 10px 0 0;
   border-bottom: 1px solid var(--gd-border);
-  margin-bottom: 22px;
+  margin-bottom: 20px;
 }
 
 .gd-head-row {
@@ -600,57 +630,95 @@ a:hover {
   text-decoration: none;
 }
 
-/* Segmented control. Flex basis 0 plus min-width 0 lets five segments shrink
-   to a 320px viewport before the bar is allowed to scroll. */
+/* A tab control, which is not the same object as a segmented control. Aqua had
+   both, and they read differently: a segmented control is one continuous grooved
+   material with the selection seated into it, while a tab control is a row of
+   text-width tabs sitting on the surface, continuous with the pane below, with
+   the current one marked by an accent bar.
+
+   This bar was the fused third thing — equal-width slices (`flex: 1 1 0`), a
+   floating navy pill inside a rounded track, bold labels, a blue seam drawn by
+   `border-left-color` on the same blue fill. That reads as a web ribbon from a
+   decade later, and because it is the only large saturated area on the page it
+   set the whole first impression.
+
+   These are places, not values, so: text-width tabs, no track, 13px regular
+   labels, and a 6px accent bar that belongs to the current tab. */
 .gd-tabs {
   display: flex;
   flex: 1 1 auto;
   min-width: 0;
-  padding: 1px;
-  background: linear-gradient(to bottom, #dfe4ea, #c9d0d8);
-  border: 1px solid var(--gd-border-strong);
-  border-radius: 5px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .85);
+  gap: 2px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  justify-content: flex-end;
+  align-items: flex-end;
 }
 
 .gd-tabs a {
-  flex: 1 1 0;
+  /* Text width, not equal slices: a tab is as wide as its word. The shrink is
+     only allowed because a 320px viewport cannot hold five labels at full
+     width, and truncating one label reads better than scrolling the bar. */
+  flex: 0 1 auto;
   min-width: 0;
-  padding: 5px 8px;
+  padding: 4px 12px 5px;
   font-size: var(--gd-t-ui);
   line-height: var(--gd-lh-ui);
-  font-weight: 700;
+  font-weight: 400;
   text-align: center;
   text-decoration: none;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  color: var(--gd-text-primary);
-  border-left: 1px solid var(--gd-border-strong);
-  text-shadow: 0 1px 0 rgba(255, 255, 255, .7);
+  color: var(--gd-text-secondary);
+  /* A tab is a shape, not a word with a stripe under it. The border is declared
+     on every tab and simply made transparent on the idle ones, so switching
+     pages never moves a label by the width of a border. */
+  border: 1px solid transparent;
+  border-bottom-color: var(--gd-border);
+  border-radius: 4px 4px 0 0;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .6);
 }
-.gd-tabs a:first-child { border-left: 0 }
 
 .gd-tabs a:hover {
   color: var(--gd-text-primary);
   text-decoration: none;
-  background: linear-gradient(to bottom, #f2f5f8, #dde3ea);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9);
+  border-color: var(--gd-border);
+  border-bottom-color: var(--gd-border);
+  background: linear-gradient(to bottom, #f2f5f9, #e9edf2);
 }
 
-/* Current page: the navy glass fill. The ancestor form (aria-current="true")
-   is the same fill — a post should light up its section, not only itself. */
+/* Current page: the accent bar, and nothing else. The ancestor form
+   (aria-current="true") gets the same treatment — a post should light up its
+   section, not only itself. The ink stays primary rather than going white on
+   navy: a 6px bar already says which tab is current, and flipping the label to
+   white would need the saturated fill back. */
+/* The current tab is a raised panel that opens into the page below it: three
+   sides of border, no bottom border, and the header's own bottom rule erased
+   across its width. That continuity is the whole signal — the tab and the
+   content it names are one object, which is what Apple's tab control did and
+   what a 3px accent bar could only hint at. Ink and weight step up as well,
+   but the shape is what carries it: measured, primary and secondary ink differ
+   by only 1.85:1 against each other, so colour alone was never going to say
+   which tab you are on. */
 .gd-tabs a[aria-current="page"],
 .gd-tabs a[aria-current="true"] {
-  color: var(--gd-white);
-  text-shadow: 0 -1px 0 rgba(0, 0, 0, .45);
-  background: linear-gradient(to bottom,
-    var(--gd-accent-glass-top) 0%,
-    var(--gd-accent-glass-mid) 52%,
-    var(--gd-accent-glass-bottom) 100%);
-  border-left-color: var(--gd-accent-hover);
-  border-radius: 4px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3);
+  color: var(--gd-text-primary);
+  font-weight: 700;
+  text-decoration: none;
+  background: linear-gradient(to bottom, #fbfcfd, #f7f8fa);
+  border-color: var(--gd-border);
+  border-bottom-color: transparent;
+  border-radius: 4px 4px 0 0;
+  /* Reaches one pixel past the header's rule so the two do not double up. */
+  margin-bottom: -1px;
+  padding-bottom: 6px;
+  padding-top: 5px;
+  margin-top: -1px;
+  text-shadow: none;
 }
 
 /* Inside the track the ring is drawn inward so neighbouring segments cannot

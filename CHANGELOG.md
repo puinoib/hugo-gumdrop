@@ -176,3 +176,35 @@ it directly and should: the brand link and the footer, where the right answer to
   reader expects, at a line-height ratio of 1.63. Full-width punctuation and
   「引号」/《书名号》 render with no half-width gaps. The `68ch` measure lands in the
   right place for CJK by luck rather than design — but it is the right place.
+
+### Changed — a UI pass against Apple's measurements
+
+Three things carried the first impression and all three were wrong, so they were
+rebuilt from measured values rather than adjusted by eye.
+
+- **The window is now the width of its column.** It was 860px around a 605px
+  column, leaving 171px of dead white inside every window body — a reader who has
+  never heard of Aqua still sees a form with a field missing. No HIG regulates
+  line length (none of five editions mention measure), so this was a typographic
+  decision rather than a copied one: 605 column + 2×20 window inset + 2×10 gutter
+  = 665. The window inset also moves from 22px to Apple's 20px, which is where
+  the arithmetic had been off by two.
+- **The title bar is 22px, on a 4px stripe period, with lamps at 12px on a 20px
+  pitch and the title centred in the bar.** It was 28px — 27% taller than Apple's,
+  which forced the lamps down to two fifths of its height instead of the near
+  three fifths they occupy in the original. Centring needed a three-column grid:
+  flex left-aligned the title beside the lamps, and the bar read left-weighted.
+- **The tab bar is a tab control again.** It had been neither of Aqua's controls:
+  equal-width slices, a floating navy pill inside a rounded track, bold labels, a
+  blue seam drawn by `border-left-color` on the same blue fill. That is a third
+  object Aqua never had, and because it was the only large saturated area on the
+  page it set the whole first impression. Now: text-width tabs, 13px regular
+  labels, and the current tab is a raised panel that opens into the page below —
+  three sides of border, no bottom border, reaching one pixel past the header's
+  rule. The shape carries the signal because colour cannot: measured, primary and
+  secondary ink differ by only 1.85:1 against each other.
+- **Unfocused traffic lights are neutral grey with no hue.** They used
+  `saturate(.45)`, which kept a tint of each lamp's own colour — so every window
+  showed a state Aqua did not have: not lit, but still coloured, which reads as
+  "disabled" rather than as "this window is not active". Apple's unfocused lamps
+  were three lamps the same grey.
