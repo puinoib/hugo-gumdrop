@@ -293,3 +293,53 @@ $d | strings.TrimPrefix "/" | relURL → /sub/avatar.png   ← 正确
 
 现在的状态：子路径部署下残留裸路径 0 处，根部署无回归，远程 URL 不受影响
 （绝对 URL 在上游就被跳过，不会进这个分支）。
+
+---
+
+# 第 3 轮：真实浏览器性能 QA
+
+前两轮的验收全部是结构性的（HTML5 解析、对比度算式、窗中窗计数）。这一轮第一次
+在真实 Chrome 里量感知层面的东西，用的是 CDP 采集 `layout-shift` 与 `largest-contentful-paint`。
+
+## 量到的数字
+
+| 页面 | CLS | LCP | 请求数 |
+|---|---|---|---|
+| `exampleSite` 文章页（3 张图，含 1 张有尺寸） | 0.0179 | 96ms | 4 |
+| 8 张 **static** 图片的一页 | **0.3555** | 52ms | 3 |
+| 8 张 **assets/** 图片的同一页 | **0** | 52ms | 3 |
+
+LCP 都在 100ms 内、请求数个位数——「零 JS、零 webfont」的承诺是真的，这部分没问题。
+
+## 缺陷：static 图片必然产生 CLS
+
+```
+static/a.png  → <img src="/a.png" alt="Picture 0" loading="lazy" decoding="async">
+assets/a.png  → <img src="/a.png" alt="Picture 0" width="900" height="600" loading="lazy" …>
+```
+
+同一张图、同一段 Markdown、同一个主题，唯一变量是文件放在哪。渲染钩子只能从
+`resources.Get` / page bundle 读到固有尺寸；static 文件不是 Hugo 资源，读不到。
+没有 `width`/`height`，浏览器按 0 高先排版，图到了再撑开，下面的文字被推下去。
+
+0.3555 落在 Google 的「需要改进」区间（良好 < 0.1），且随图片数量叠加。
+
+## 我验证过但**行不通**的两条路
+
+1. **CSS 占位**：给 `.gd-prose img:not([width])` 加 `aspect-ratio: 3/2`，
+   实测 0.3555 → **0.3548**，几乎无改善。猜比例猜对了也没用，因为
+   `height: auto` 下固有尺寸仍会覆盖，位移发生的是「容器高度重排」而不是「无占位」。
+2. **钩子里读 static 文件**：`fileExists "static/a.png"` → true，`os.ReadFile` 能拿到
+   145335 字节。但要把 PNG/JPEG/GIF 的文件头解析成宽高，必须在 Go 模板里手写格式解析，
+   既荒唐又会拖慢每张图每次构建。放弃。
+
+## 决定：不改代码，改默认做法并写进文档
+
+`assets/` 与 page bundle 效果一样好、成本为零，而主题没有办法替用户搬文件。
+所以正确的动作是让用户第一次就知道该放哪，而不是让他们在 CLS 面板里自己发现。
+
+`figure` 短代码已经支持显式 `width`/`height`，这是 static 场景的逃生口。
+
+这一条不是「功能缺失」，是**主题的图片策略没有被写出来**。第 2 轮我补了
+`wrapStandAloneImageWithinParagraph` 的说明（图注会退化），这一轮要补的是尺寸与 CLS
+的关系（图片会推挤文字），两者其实是同一件事的两个后果。

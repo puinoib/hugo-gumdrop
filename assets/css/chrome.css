@@ -1099,3 +1099,117 @@ a:hover {
   .gd-wrap { padding: 0 16px }
   .gd-body { padding: 18px }
 }
+
+/* --- Print ----------------------------------------------------------------
+   A page printed from this theme should read like a memo, not like a
+   screenshot of a window. That means the window stops being a window: the page
+   ground goes away because it is paper already, the shadow and the frame were
+   only ever there to hold the pane off a background that no longer exists, and
+   the title bar stops pretending to be glass.
+
+   What survives is what a reader can act on away from the computer: the title,
+   the prose, the date, the pictures, the file's address at the bottom. What
+   goes is everything you cannot click with a pen — the tab bar, the footer's
+   link list, the pager, the skip link, and the traffic lights, which are three
+   circles of colour that mean nothing on paper.
+
+   The prose rules keep their own print block in reading.css, next to the
+   material they are undoing. This one only takes the chrome apart.
+   -------------------------------------------------------------------------- */
+
+@media print {
+  /* Ink is expensive and grey is not information. The window's body is left
+     white because that is what paper is; the ground behind it is dropped
+     entirely rather than set to white, so a user's "print backgrounds" setting
+     cannot put it back. */
+  html,
+  body {
+    background: none !important;
+    color: #000;
+  }
+
+  /* The selector is written to match the specificity of the rule it undoes.
+     The first window on a page casts a deeper shadow through
+     `.gd-wrap > .gd-window:first-child`, which outranks a bare `.gd-window` —
+     so a print rule naming only the class loses, and the shadow survives
+     exactly on the window that matters most. Measured, not assumed: the first
+     attempt left the three-layer shadow in place on the article. */
+  .gd-window,
+  .gd-wrap > .gd-window:first-child {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    margin: 0 0 18px;
+  }
+
+  /* The title bar becomes a heading. Its stripes, its glass and its height were
+     all one idea — "you are in a window" — and on paper that idea is a black
+     band eating a third of the first page. The heading itself stays, because a
+     printed article needs a title. */
+  .gd-titlebar {
+    background: none;
+    border: 0;
+    padding: 0 0 6px;
+  }
+
+  .gd-titlebar h1,
+  .gd-titlebar h2,
+  .gd-titlebar h3 {
+    border-bottom: 1px solid #000;
+    padding-bottom: 4px;
+  }
+
+  /* Three coloured circles on paper say nothing, and a page that keeps them
+     looks like a mistake rather than a souvenir. */
+  .gd-lights { display: none }
+
+  /* Nothing here can be clicked with a pen. The tabs are an address in space,
+     the pager is a direction, and the skip link is an offer to jump that a
+     printed page has already granted. */
+  .gd-site-head,
+  .gd-footer nav,
+  .gd-pagination,
+  .gd-skip,
+  .gd-toc { display: none }
+
+  /* The footer keeps its first line — the copyright — because a printed page
+     should say where it came from. Only the link list above it goes. */
+  .gd-body { padding: 0 }
+
+  /* A link's arrow points somewhere the reader cannot go, and the sentence
+     that says "opens in a new tab" is about a tab that does not exist. The URL
+     itself is more useful than either, but appending every one of them makes a
+     page unreadable; only the arrow and the spoken sentence are dropped. */
+  .gd-extlink::after,
+  .gd-vh { display: none }
+
+  /* A chip is a control. On paper the words are worth keeping and the pill,
+     the gradient and the hover wash are not. */
+  .gd-chip {
+    background: none;
+    border: 0;
+    padding: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  /* Rows are targets — every one of them is a link to somewhere else. Printed,
+     the title and its date are the content and the row's hover and hit area are
+     not. */
+  .gd-row {
+    background: none;
+    border-color: #bbb;
+  }
+
+  .gd-row:hover { background: none }
+
+  /* Scrollbars do not exist here, and a table wider than the page is simply
+     clipped. Sizing it down is the only honest thing to do. */
+  .gd-prose table {
+    overflow: visible;
+    min-inline-size: 0;
+    font-size: 10pt;
+  }
+
+  .gd-prose table :is(th, td) { min-inline-size: 0 }
+}

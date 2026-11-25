@@ -74,3 +74,30 @@ Nothing is removed. Two things to check:
 ## Unreleased
 
 Nothing yet.
+
+## Unreleased
+
+### Added
+
+- **Print styles for the chrome.** A page printed from this theme was printing a
+  window: grey page ground, drop shadow, glass title bar, traffic lights, the tab
+  bar, the pager and the skip link, all on paper. Now the window stops being a
+  window — the ground and the shadow go, the title bar becomes a heading with a
+  rule under it, and what cannot be clicked with a pen is dropped. The prose
+  rules already had a print block; this is its counterpart for the shell.
+
+### Fixed
+
+- **The first window kept its shadow when printed.** The print rule named
+  `.gd-window`, but the foreground window is styled through
+  `.gd-wrap > .gd-window:first-child`, which outranks it — so the shadow survived
+  exactly on the most prominent window. Found by measuring the computed style
+  under emulated print media, not by reading the rule.
+
+### Documented
+
+- **Where to put images, and why it matters.** A picture in a page bundle or
+  `assets/` is measurable, so the render hook can emit `width`/`height` and the
+  browser reserves the space. A picture in `static/` is not, so the text below it
+  jumps when the image lands. Measured on a page with eight images: layout shift
+  0.3555 from `static/`, 0 from `assets/`.

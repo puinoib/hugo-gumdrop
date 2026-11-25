@@ -193,6 +193,21 @@ Images, links and headings are rendered by hooks, not by Markdown defaults.
   is the caption. Without one it is a bare `<img>`. Either way it gets
   `loading="lazy"`, `decoding="async"`, and intrinsic `width`/`height` when the
   file is a page resource, so the prose does not jump while it loads.
+
+  **Put your images where the theme can measure them.** This is the one place the
+  theme's quality depends on where a file lives, so it is worth knowing before you
+  write the first post. A picture in a page bundle or in `assets/` is a Hugo
+  resource: the hook reads its real dimensions and sets `width`/`height`, and the
+  browser reserves the right amount of space before the image arrives. A picture
+  in `static/` is a file copied verbatim — Hugo cannot open it, so no dimensions
+  are emitted and the text below it moves when the image lands. Measured on a page
+  with eight images: layout shift **0.3555** from `static/`, **0** from `assets/`.
+  That is the difference between "needs improvement" and "good" on any Core Web
+  Vitals report, for a decision about which folder a file goes in.
+
+  If a picture has to stay in `static/`, use the `figure` shortcode and pass
+  `width` and `height` yourself — an explicit size wins over anything the theme
+  would have guessed.
 - A link that leaves the site opens in a new tab, is marked with an arrow, and
   says "opens in a new tab" to a screen reader. The arrow is decorative; the
   sentence is not. Internal links are left exactly as Goldmark wrote them.
