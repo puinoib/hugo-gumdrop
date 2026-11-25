@@ -114,6 +114,34 @@
    to its own line, so it becomes half of one. */
 .gd-prose p { margin: 0 0 13px }
 
+/* A link in prose is underlined, and that is a rule with a reason rather than
+   a preference.
+
+   WCAG 1.4.1 is a Level A requirement: colour alone may not be the only thing
+   distinguishing a link from the words around it. The exception — no underline
+   needed — applies when the link's colour differs from body text by at least
+   3:1. Measured here, --gd-accent-link against --gd-text-primary on the window
+   body is 2.53:1, so the exception does not apply and the underline has to be
+   permanent rather than a hover reward. The colour is still doing its work; it
+   is no longer doing the work alone.
+
+   It is also what the interface this theme is quoting actually did: a link in
+   Mac OS X was blue and underlined, not blue and hidden until you pointed at
+   it. The hover state keeps the underline and darkens the ink instead, so
+   pointing at a link still tells you something the resting state did not. */
+.gd-prose a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+/* The anchor beside a heading is a link too, but it is not a link *in text* —
+   underlining a `#` three pixels tall reads as a rule, not as a link, and it
+   would put an underline after every heading in the article. It is excluded
+   here and given its own affordance in section 13, where the heading anchor
+   lives. */
+.gd-prose a.gd-anchor { text-decoration: none }
+
 /* A list is indented by exactly one body line, so a wrapped item sits half a
    line inside its marker and the block keeps the same left rhythm as the
    prose around it. */

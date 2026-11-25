@@ -74,8 +74,14 @@
   --gd-accent-gel-hover-mid: #1d62bd;
   --gd-accent-gel-hover-bottom: #154a86;
   /* One ladder serves both the panel header and the selected tab. It is the
-     same piece of material in both places, and Aqua only ever had the one. */
-  --gd-accent-glass-top: #4a7fbb;
+     same piece of material in both places, and Aqua only ever had the one.
+     The top stop is darker than the Aqua original because white text sits on
+     all three stops and the lightest one is the constraint: at #4a7fbb it
+     measured 4.16:1 against white, under the 4.5 a 13px bold label needs.
+     #4377b2 is the same hue and saturation at a lower lightness, 4.65:1. This
+     is the one place the theme deliberately departs from a sampled colour —
+     it is a text background first and a material second. */
+  --gd-accent-glass-top: #4377b2;
   --gd-accent-glass-mid: #2b5f9e;
   --gd-accent-glass-bottom: #1d4a80;
   /* The Finder selection. Lighter overall than the glass, because the row has

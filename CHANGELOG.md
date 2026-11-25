@@ -124,3 +124,14 @@ Automated accessibility audit (axe-core, WCAG 2.1 AA + best practice) across all
 report issues are Hugo's own `page/1/` redirect stubs — 257 bytes of
 `<meta http-equiv="refresh">` with no theme markup, where a missing `<main>` is
 Hugo's behaviour rather than the theme's.
+- **Prose links were distinguished by colour alone**, which is a WCAG 1.4.1
+  (Level A) failure rather than a matter of taste. The exception for colour-only
+  links needs a 3:1 difference from surrounding text; measured, it was 2.53:1.
+  Links in prose are now permanently underlined — which is also what Mac OS X
+  did — and the hover state darkens the ink instead of adding the underline.
+  Heading anchors are excluded: a `#` is not a link *in text*.
+- **The selected tab's label was 4.16:1 against the lightest stop of its own
+  gradient.** A 13px bold label needs 4.5. The top stop moves from `#4a7fbb` to
+  `#4377b2`, the same hue at a lower lightness, 4.65:1. This is the one place the
+  theme deliberately departs from a sampled Aqua colour: it is a text background
+  first and a material second.
