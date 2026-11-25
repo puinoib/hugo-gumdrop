@@ -46,6 +46,14 @@
      wear a blue bloom around a grey ring, which is the one detail that gives
      away a half-done appearance switch. */
   --gd-focus-halo: rgba(43, 127, 212, .3);
+  /* The highlight behind text a reader has dragged across, and the only
+     accent surface in the system that takes dark ink. That is not a taste
+     decision: a selection sits under words the reader chose, so it has to be
+     light enough to read through, which puts it three steps above every fill
+     that carries white. The ink forced onto it is --gd-text-primary and the
+     pair measures 10.48:1. No rule that sets white text may reuse this
+     colour, or it drops to 1.5:1 the moment somebody selects the sentence. */
+  --gd-selection: #b5d5ff;
 
   /* --- Accent gradients ----------------------------------------------- */
   /* Three surfaces fill with the accent and each keeps its own ladder, because
@@ -142,6 +150,12 @@
    0.66, and the neutral greys this file already owns sit at 0.04-0.06. So the
    accents stay a deliberate colour choice while never reading as blue.
 
+   The text selection is part of the group and not an exception to it. An Aqua
+   site highlights a dragged sentence in pale blue; a site in the other metal
+   highlights it in the same band with the blue taken out, because the one blue
+   thing left on a grey page would be the mark the reader's own hand made.
+   Primary ink on it measures 10.21, against Aqua's 10.48.
+
    Contrast is measured, not eyeballed — the README says so, and an appearance
    switch is precisely where a claim like that would quietly become false.
    White on the gel ladder: 5.53 / 6.43 / 9.62, against Aqua's 5.54 / 6.46 /
@@ -175,6 +189,10 @@
   --gd-accent-tint: #dfe7ef;
   --gd-focus-ring: #6d7f91;
   --gd-focus-halo: rgba(109, 127, 145, .3);
+  /* A grey band is what a graphite selection actually is: the highlight with
+     its hue removed, not a darker or a dimmer blue. 10.21:1 under primary
+     ink, so the reader loses no legibility in exchange for the metal. */
+  --gd-selection: #cdd0d4;
 
   /* Ladders in the same order as above: gel, gel hover, glass, row. */
   --gd-accent-gel-top: #5c6a7a;

@@ -584,3 +584,265 @@
      printed copy has to keep; only its colour has to become printable ink. */
   .gd-extlink-glyph::after { color: var(--gd-text-secondary) }
 }
+/* --- 14. Alerts ---------------------------------------------------------- */
+
+/* An alert is a quotation's sibling, not a panel. It gets a rule, an indent and
+   a mark, on the same ground as the prose around it, and no fill — section 4's
+   reasoning does not expire because a callout is louder than a quote. A tinted
+   box here would be a third surface inside one window (glass, code well, box),
+   and the level is already said twice: once by the icon, once by the word. What
+   a fill would add is emphasis, and emphasis bought with a box is emphasis the
+   next block has to outbid.
+
+   The 3px rule and the 23px of padding are copied from blockquote on purpose.
+   A quotation and an alert both step the text one body line inside the column,
+   so an article that contains both has one indent instead of two. The rule is
+   the same grey for the same reason: the level is carried by the mark and the
+   word, and a rail that also changed colour would be a third statement of it,
+   in a hue the palette does not have and would then have to measure. */
+.gd-alert {
+  display: grid;
+  /* minmax(0, 1fr), not 1fr: a grid track's automatic minimum is its content's
+     min-content size, so one long line of code in the body would widen the
+     column instead of scrolling inside the alert. Zeroing the floor is what
+     lets the code well and a wide table keep the promises made in section 5
+     and 6 while sitting inside a grid. */
+  grid-template-columns: 16px minmax(0, 1fr);
+  column-gap: 9px;
+  margin: 26px 0;
+  padding: 13px 16px 13px 23px;
+  border-inline-start: 3px solid var(--gd-border-strong);
+  color: var(--gd-text-primary);
+}
+
+/* The mark hangs in the first column, on the first line, and the words it
+   belongs to start beside it. 5px is half the difference between the title's
+   26px line and a 16px mark: enough to sit on the optical centre of the line,
+   not on its baseline. */
+.gd-alert__icon {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5px;
+  inline-size: 16px;
+  block-size: 16px;
+  margin-block-start: 5px;
+  /* The glyph is knocked out of the gel, so it takes the light ink here and
+     the gel takes the colour. */
+  color: var(--gd-white);
+  background-image: var(--gd-alert-mark);
+}
+
+/* The entire glyph vocabulary: a bar and a dot. At sixteen pixels that is the
+   whole difference between an "i", an "!" and a stop sign's crossbar, and it
+   costs nothing — a typeface would be a second font in a theme that has none,
+   and an inline SVG would be twenty lines of path data per level. */
+.gd-alert__icon::before,
+.gd-alert__icon::after {
+  content: "";
+  display: block;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+/* The three marks are the three the guidelines drew, and the rule for their
+   colour is the one chrome.css already sets: palette desaturates, material does
+   not.
+
+   A note is a parenthetical remark, which is what the accent is for, so its gel
+   is built from the accent's own ladder and turns slate in Graphite along with
+   every other accent surface. Caution and stop are the amber and the red lamps.
+   An amber triangle that greys out when the site changes appearance stops being
+   a warning and becomes a decorated paragraph, so those two keep their hue in
+   both metals — the same argument the chrome makes for its traffic lights, and
+   the reason this file contains four literal colour words.
+
+   They appear here as gradient stops and nowhere else. A gel mark is a rolled
+   surface, not a palette decision: its stops are as literal as the white gloss
+   on a button, and the values are the ones chrome.css already uses for the close
+   and minimise lamps, copied rather than re-invented so the caution mark and
+   the amber light cannot drift apart. This is a copy and copies rot, which is
+   the honest cost of tokens.css not having a warning group yet: the day it does,
+   each level below changes one line, because the gel is read through a local
+   property instead of being painted on the icon directly. */
+
+/* Note: a circle with an "i". The dot sits above the stem, which is the whole
+   reason the two halves are pseudo-elements rather than one shape — caution is
+   the same two pieces in the other order. */
+.gd-alert--note { --gd-alert-mark: linear-gradient(to bottom, var(--gd-accent-gel-top) 0%, var(--gd-accent-gel-mid) 45%, var(--gd-accent-gel-bottom) 100%) }
+.gd-alert--note .gd-alert__icon { border-radius: 50% }
+.gd-alert--note .gd-alert__icon::before { inline-size: 2px; block-size: 2px; border-radius: 50% }
+.gd-alert--note .gd-alert__icon::after { inline-size: 2px; block-size: 5px }
+
+/* Caution: the triangle, and its "!" reads downward, so the stem comes first.
+   The triangle is narrower at the top, which is why the glyph is pushed toward
+   the base: an exclamation mark centred in the box would poke through the
+   sloping sides. The ink flips to dark for the same reason it does on the amber
+   lamp: white on this ladder never clears the contrast a glyph needs. */
+.gd-alert--caution {
+  /* The minimum lamp's ladder, stop for stop, from chrome.css. */
+  --gd-alert-mark: linear-gradient(to bottom, #ffd98a 0%, #f7b93f 45%, #c78614 100%);
+}
+.gd-alert--caution .gd-alert__icon {
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  padding-block-start: 3px;
+  color: var(--gd-text-primary);
+}
+.gd-alert--caution .gd-alert__icon::before { inline-size: 2px; block-size: 4px }
+.gd-alert--caution .gd-alert__icon::after { inline-size: 2px; block-size: 2px; border-radius: 50% }
+
+/* Stop: the octagon, cut with the one crossbar a stop sign has. One bar, no dot,
+   because a stop is an instruction and an instruction has one thing to say. */
+.gd-alert--stop {
+  /* The close lamp's ladder, stop for stop, from chrome.css. */
+  --gd-alert-mark: linear-gradient(to bottom, #ff9d92 0%, #ef5647 45%, #b81f16 100%);
+}
+.gd-alert--stop .gd-alert__icon {
+  clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+}
+.gd-alert--stop .gd-alert__icon::before { inline-size: 7px; block-size: 2px }
+.gd-alert--stop .gd-alert__icon::after { content: none }
+
+/* The level word, or the author's own headline in its place. It is a paragraph
+   and not an <h4>: an alert is not a section of the article, and a heading here
+   would put a title into the document outline that the contents list then has
+   to decide whether to index. It is set at section 2's bold step — same size,
+   weight and ink as an h4 — so a reader cannot tell the word the shortcode
+   wrote from a bold line the author did, which is the point of an automatic
+   heading. */
+.gd-alert__title {
+  grid-column: 2;
+  margin: 0;
+  font-size: var(--gd-t-body);
+  line-height: var(--gd-lh-body);
+  font-weight: 700;
+  color: var(--gd-text-primary);
+}
+
+/* The body hangs under the word rather than under the mark, so the level owns
+   the whole block and the icon reads as a mark in the margin. */
+.gd-alert__body {
+  grid-column: 2;
+  margin-block-start: 4px;
+}
+
+/* Prose margins again, one level in: the first block in the body must not open
+   a gap under the title, and the last must not leave one above the rule's end.
+   Section 1 does this for children of .gd-prose and section 4's `:is(li, dd,
+   blockquote, td) > :last-child` does it one level down; a div between them is
+   an ancestor neither rule can see through.
+
+   The second pair is section 1's own pedigree rule repeated: a highlighted code
+   block arrives wrapped in a <div>, so a body that opens or closes with one has
+   its margin one level deeper than the rule above can reach — and the failure is
+   visible, because the alert draws a rule down its left side and the margin
+   stretches that rule past the code well by a full line at each end. */
+.gd-alert__body > :first-child { margin-top: 0 }
+.gd-alert__body > :last-child { margin-bottom: 0 }
+.gd-alert__body > :first-child > :first-child { margin-top: 0 }
+.gd-alert__body > :last-child > :last-child { margin-bottom: 0 }
+
+/* --- 15. A wide table, actually scrolling -------------------------------- */
+
+/* Section 6 gave the table `overflow-x: auto` and said the block would scroll
+   if a row could not fit. It could not, and that is measured rather than
+   assumed: with seven columns the block is 605px wide and the table body is
+   also 605px, because a table laid out with `width: auto` inside a block of
+   definite width is sized to fit that width and wraps its cells to get there.
+   A row of 61px headers three lines tall is the result. There is nothing to
+   scroll, because nothing is allowed to be wider than the box.
+
+   The lever that turns wrapping into scrolling is a floor on the cells. Raise
+   a column's minimum above the width the table is willing to squeeze it to and
+   the table's own min-content width exceeds the box, at which point the block
+   scrolls — sideways, inside the column, which is where a wide table belongs.
+
+   7rem of column is a floor that fits "octagon", "caution" and "Graphite"
+   inside a cell's own padding, so a header wraps to two lines at worst. Seven
+   such columns measure 784px against a 605px measure: the table scrolls about
+   a third of itself and keeps five and a half columns in view, where before it
+   kept all seven and broke every one of them into three-line headers over
+   four-line cells. A fifth column never reaches the floor, so a five-column
+   table still fills the column exactly as section 6 intended.
+
+   `rem` and not `ch`, because a cell is two sizes at once — a 12px header over
+   a 16px body — and a ch-based floor would resolve against whichever element it
+   was written on and then mean two different things inside the same row. */
+.gd-prose :is(th, td) { min-inline-size: 7rem }
+
+/* A horizontal scroll container at the end of its travel passes the gesture on
+   to the page, and on macOS that gesture is history navigation: a reader who
+   flicks a wide table one column too far leaves the article. Containing the
+   overscroll keeps a table from doubling as a back button. */
+.gd-prose table { overscroll-behavior-x: contain }
+
+/* --- 16. Footnote affordances ------------------------------------------- */
+
+/* The endnote block is styled in section 9. What was missing is the round trip
+   between the two halves: the marker that sends the reader down and the arrow
+   that brings them back were both left as bare links, so the marker read as an
+   exponent and the arrow read as a stray glyph at the end of a sentence.
+
+   The marker stays a link in the accent that carries text — it has to look
+   clickable — but at micro size, in a lighter weight, an underline under the
+   number is what makes it legible as a footnote rather than as mathematics.
+   Suppressed at rest because the superscript already lifts it out of the line;
+   restored on hover and on keyboard focus, where the reader is asking. */
+.gd-prose .footnote-ref {
+  padding-inline: 1px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.gd-prose .footnote-ref:is(:hover, :focus-visible) { text-decoration: underline }
+
+/* The arrow is a control, not a word in the note, so it is not set in the
+   paragraph's ink and it does not wear the text link's underline. Secondary ink
+   and not tertiary: the arrow is the only way back, and tertiary is the ink this
+   sheet reserves for things a reader may skip — a caption, a marker. It is made
+   a box so that a 16px glyph becomes a target a thumb can find, and the hover
+   wash is the accent tint the palette already keeps for "selected". */
+.gd-prose .footnote-backref {
+  display: inline-block;
+  margin-inline-start: 4px;
+  padding: 0 3px;
+  border-radius: 2px;
+  /* The glyph sits on the text's baseline, and a box with padding has to be
+     lifted back onto it or the arrow drops a pixel below the last word. */
+  vertical-align: 0.08em;
+  color: var(--gd-text-secondary);
+  text-decoration: none;
+}
+
+.gd-prose .footnote-backref:is(:hover, :focus-visible) {
+  color: var(--gd-accent-link);
+  background: var(--gd-accent-tint);
+}
+
+/* Arriving in the notes is the other half of the trip. Without a mark on the
+   note the reader was sent to, a page with five endnotes hands them a block of
+   small text and no way to tell which of the five the superscript meant — they
+   have to read all five to find out. The mark is a state, like a selected row,
+   which is what the tint is for; it is not a second surface. */
+.gd-prose .footnotes li:target {
+  margin-inline-start: -6px;
+  padding: 2px 6px;
+  border-radius: var(--gd-radius);
+  background: var(--gd-accent-tint);
+}
+
+/* --- 17. Alerts on paper ------------------------------------------------- */
+
+@media print {
+  /* An alert split across two pages separates the mark and the level word from
+     the body that gives them meaning, and the reader arrives at a continuation
+     with no idea what it continues. An alert longer than a page breaks anyway —
+     that is the browser's call, not this rule's. */
+  .gd-alert {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

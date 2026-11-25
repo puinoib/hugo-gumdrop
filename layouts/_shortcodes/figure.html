@@ -61,12 +61,18 @@
       {{- if not $width }}{{ $width = .Width }}{{ end -}}
       {{- if not $height }}{{ $height = .Height }}{{ end -}}
     {{- end -}}
+  {{- else -}}
+    {{- /* Same rule as render-image.html, and for the same reason: a path that
+           resolved to nothing is published verbatim from static/, and relURL
+           ignores a leading slash rather than applying the base path to it. A
+           site served from a subpath would 404 here otherwise. */ -}}
+    {{- $url = $src | strings.TrimPrefix "/" | relURL -}}
   {{- end -}}
 {{- end -}}
 
 {{- if $src }}
 <figure class="gd-figure{{ with $class }} {{ . }}{{ end }}">
-  {{- with $link }}<a href="{{ . | safeURL }}">
+  {{- with $link }}<a href="{{ . | strings.TrimPrefix "/" | relURL | safeURL }}">
   {{- end }}<img src="{{ $url }}" alt="{{ $alt }}"{{ with $width }} width="{{ . }}"{{ end }}{{ with $height }} height="{{ . }}"{{ end }} loading="lazy" decoding="async">{{ with $link }}</a>{{ end }}
   {{- with $caption }}
   <figcaption>{{ . }}</figcaption>

@@ -1,0 +1,106 @@
+{{- /*
+  An alert, at one of the three levels the interface this theme borrows from
+  actually had.
+
+  There are three because the HIG defined three, and they are named for the job
+  they do rather than for a severity: a note teaches, a caution warns, a stop
+  says the next click is expensive. That distinction is why the levels are
+  note / caution / stop and not info / warning / error. Severity is a scale, and
+  a scale invites a fourth and fifth step — "danger", "success", "tip" — until a
+  callout has as many colours as a status dashboard. Three jobs cannot be
+  extended without inventing a fourth job, so the vocabulary stays closed.
+
+  Params:
+    level  note | caution | stop   default note. One positional argument is
+                                   accepted as the level, because a one-argument
+                                   shortcode that demands a name is a small tax
+                                   on every use.
+    title  "Anything"              optional. Without one the block is headed by
+                                   the level's own word, translated. Plain text,
+                                   not Markdown: it is the region's accessible
+                                   name, and a name is read out of an attribute
+                                   as words — emphasis in it would arrive as
+                                   asterisks, or as nothing.
+
+  An unknown level falls back to note, and deliberately does not warn. A theme
+  that scolds — or worse, fails — because an author typed level="warning" has
+  made its own vocabulary the author's problem, and on a site that builds with
+  --panicOnWarning a warning *is* a failed build. The typo is also never echoed
+  into the class attribute: an unknown value would become a class nothing
+  styles, which is a callout that silently forgets which of the three it is.
+  Falling back to note at least draws something deliberate.
+
+  Body is Markdown, rendered as block content, so a list, a quotation or a
+  fenced code block inside an alert is a real block and not a stripe of escaped
+  text. `display: block` is the whole reason this works: inline mode gives the
+  renderer a phrase context, and a code fence asked to render inline comes back
+  as literal backticks.
+*/ -}}
+{{- $raw := "" -}}
+{{- if .IsNamedParams -}}
+  {{- with .Get "level" }}{{ $raw = printf "%v" . }}{{ end -}}
+{{- else -}}
+  {{- with .Get 0 }}{{ $raw = printf "%v" . }}{{ end -}}
+{{- end -}}
+
+{{- /* Normalised once, here, so that "Caution" and " caution " are the same
+       request. The value is then checked against a closed list rather than
+       trusted, which is what keeps a typo out of the class attribute. */ -}}
+{{- $level := "note" -}}
+{{- with $raw }}{{ $level = . | strings.TrimSpace | lower }}{{ end -}}
+{{- if not (in (slice "note" "caution" "stop") $level) }}{{ $level = "note" }}{{ end -}}
+
+{{- /* Explicit rather than printf "alert_%s": the mapping from a level to the
+       key that translates it is the one place the two vocabularies meet, and it
+       should be readable in the template rather than reconstructed from a
+       format string. */ -}}
+{{- $keys := dict "note" "alert_note" "caution" "alert_caution" "stop" "alert_stop" -}}
+
+{{- $title := "" -}}
+{{- with .Get "title" }}{{ $title = printf "%v" . }}{{ end -}}
+{{- if not $title }}{{ $title = i18n (index $keys $level) }}{{ end -}}
+
+{{- /* Two alerts on one page need two ids, and the ordinal is the only number
+       this template can get that is guaranteed to be unique within the page it
+       is rendering. Derived from the title instead and two alerts headed
+       "Note" would collide, which is an accessible name pointing at the wrong
+       block. */ -}}
+{{- $id := printf "gd-alert-%d" .Ordinal -}}
+
+{{- /* Held in variables because `with` rebinds the dot: the page is needed
+       again inside the body block, and .Page inside a `with .Inner` refers to
+       the string, not to the page that is rendering it. */ -}}
+{{- $page := .Page -}}
+{{- $inner := .Inner -}}
+
+{{- /* The block is a named region, not role="alert".
+
+       role="alert" is the obvious guess and it is the wrong one: it makes the
+       element an ARIA live region, so a screen reader announces everything
+       inside it the moment it changes and, in most of them, interrupts
+       whatever is being read to do it. That is the right behaviour for a
+       message that appears because something just happened. Nothing happens
+       here — this text was in the page before the reader arrived — so the
+       alert role would fire a false alarm on a block the reader has not
+       reached yet.
+
+       role="note" would be quieter but it is not a landmark and its name is
+       rarely spoken, which would leave the level word on screen and silent in
+       the outline. A <section> with an accessible name is a region: it is
+       announced once, quietly, as "Caution, region", and a reader moving by
+       landmark can jump from one alert to the next in a long article. That is
+       the whole feature, and it is why the heading below always exists even
+       when the author did not write one. */ -}}
+<section class="gd-alert gd-alert--{{ $level }}" aria-labelledby="{{ $id }}">
+  {{- /* Empty on purpose: the silhouette is drawn by the stylesheet and the
+         glyph inside it is two pseudo-elements. No image file, no request, and
+         nothing for a screen reader to read twice — the level is already a
+         word two elements down. */ -}}
+  <span class="gd-alert__icon" aria-hidden="true"></span>
+  <p class="gd-alert__title" id="{{ $id }}">{{ $title }}</p>
+  {{- with $inner }}
+  <div class="gd-alert__body">
+    {{ $page.RenderString (dict "display" "block") . }}
+  </div>
+  {{- end }}
+</section>

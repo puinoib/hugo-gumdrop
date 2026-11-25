@@ -63,14 +63,35 @@ a:hover {
   text-underline-offset: 2px;
 }
 
-/* Aqua focus is a hard ring with a diffusion halo. The ring is an outline,
-   not a box-shadow: outline follows border-radius and survives the
-   overflow clipping that every window frame imposes. No border-radius is set
-   here — each component's own radius shapes its ring. */
+/* Aqua's focus is a bead of light, not a box. The rule this replaces drew
+   three hard edges — a 2px ring, a 4px collar and a 1px black outline — and the
+   black one was the worst of them: it put a shapeless dark rectangle around
+   whatever it touched, which is precisely the harsh line this interface was an
+   argument against. A focus indicator that reads as a diagram of itself is
+   telling the reader about CSS, not about the control.
+
+   The ring stays crisp, because an indicator has to be a shape a person can
+   find and a number we can measure. Everything outside it is now blur: two
+   shadows with no spread, dissolving at different rates, so the glow has no
+   edge to stop at. The 2px offset holds a sliver of the element's own surface
+   between its border and the ring, and the blurs start on the element's box, so
+   the haze fills that sliver and the ring reads as laid on the surface rather
+   than stamped on it.
+
+   Measured against every surface a control can sit on: 3.88 on the window body,
+   3.39 on the pinstriped ground, 4.13 on white paper, 3.20 on a sunken well.
+   The floor for a non-text indicator is 3.0 and the ring clears it alone; the
+   fog outside is atmosphere and is never asked to carry the signal.
+
+   It is an outline and not a box-shadow so the ring is never clipped by the
+   element's own overflow, and so that each component's radius shapes its own
+   — a 13px pill and a 4px window do not draw the same rectangle. */
 :focus-visible {
   outline: 2px solid var(--gd-focus-ring);
   outline-offset: 2px;
-  box-shadow: 0 0 0 4px var(--gd-focus-halo), 0 0 0 5px rgba(0, 0, 0, .26);
+  box-shadow:
+    0 0 6px var(--gd-focus-halo),
+    0 0 14px 4px var(--gd-focus-halo);
 }
 
 .gd-skip {
@@ -96,9 +117,19 @@ a:hover {
 
 /* --- 4. Materials -------------------------------------------------------- */
 
-/* Window: 1px frame, 4px radius, inner top highlight, soft drop. The shadow
-   is straight down — Aqua's light source is overhead, and any diagonal offset
-   immediately reads as a different, later design language. */
+/* Window: 1px frame, 4px radius, inner top highlight, and a shadow doing real
+   work. Apple's cue for depth was not the frame but the shadow — it "grows
+   larger for the window in the foreground" — which is how a person knows which
+   window has their attention without hunting for a highlight. So there are two
+   depths below and nothing else distinguishes them.
+
+   Both are two layers: a contact shadow that puts the frame on the paper, and
+   a wide pool that lifts it off. One blurred rectangle reads as a smudge; two
+   read as an object at a height. Straight down, always — Aqua's light source is
+   overhead, and a diagonal offset immediately reads as a different, later
+   design language. No filter and no backdrop-filter: a blur filter here would
+   have to rasterise the entire window, every glyph in it, and do it again on
+   every scroll. */
 .gd-window {
   margin: 0 0 24px;
   background: var(--gd-surface-1);
@@ -106,24 +137,64 @@ a:hover {
   border-radius: var(--gd-radius);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, .95),
-    0 1px 2px rgba(24, 36, 54, .10),
-    0 8px 20px -6px rgba(24, 36, 54, .18);
+    0 1px 2px rgba(24, 36, 54, .14),
+    0 6px 14px -4px rgba(24, 36, 54, .16);
   overflow: hidden;
 }
 
-/* Title bar: grey glass. The mid stops sit at 47%/53% so the bar has a hard
-   equator and two soft shoulders, which is what makes it read as glass and
-   not as a vertical fade. */
+/* The foreground window. The first window in a page's flow is the one the page
+   is about — the article, or the list a section exists to show — and everything
+   after it is a neighbour: related reading, a year in the archive. The second
+   layer is the whole difference between them: 34px of blur against 14, a 10px
+   inset against 4, and a darker stop. It costs one more shadow, painted once,
+   and it is what makes a page of windows read as depth instead of as a column
+   of cards. Matched on the first element child rather than on a class, because
+   every layout in the theme opens its main window first and none of them
+   carries a name for it. */
+.gd-wrap > .gd-window:first-child {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .95),
+    0 2px 4px rgba(24, 36, 54, .16),
+    0 16px 34px -10px rgba(24, 36, 54, .30);
+}
+
+/* Title bar: grey glass, and the one place in this theme a texture is allowed
+   to live. Apple put it plainly — the bar is "a subtle blending of translucent
+   stripes" — and a flat gradient was the one thing this window was missing.
+
+   The stripes are a second layer over the glass rather than stops inside it.
+   That is not tidiness: the glass keeps its hard equator at 47%/53% whatever
+   the stripes do, so the bar still reads as glass with light falling through
+   it, and the period can be tuned without re-deriving six stops that were
+   measured.
+
+   One 1px line every 3px at 6.5% of the same near-black everything else in this
+   sheet shadows with, which is about nine bands down a 28px bar: dense enough
+   to be texture at 100%, light enough that the bar goes flat the moment you
+   stop looking at it. Stripes are safe here for the reason they are unsafe
+   everywhere else — the title is one truncated line and the count is a caption
+   at the end, so no text is ever set on the texture for longer than a glance.
+
+   Re-measured for the ink both of them carry, at the worst place the two layers
+   overlap: the darkest stop the glass reaches is #9daab8 at 53%, the stripe
+   takes it to #94a1b0, and the 13px bold title and the 12px count both hold
+   6.02:1 there. The same stop measured 6.68 without the stripes, so the
+   texture costs 0.66 of a ratio against a 4.5 floor. */
 .gd-titlebar {
   display: flex;
   align-items: center;
   gap: 10px;
   height: 28px;
   padding: 0 10px;
-  background: linear-gradient(
-    to bottom,
-    #dbe2e9 0%, #c3ccd6 18%, #adb9c5 47%, #9daab8 53%,
-    #aeb9c4 72%, #c2cbd4 100%);
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      rgba(24, 36, 54, .065) 0 1px,
+      rgba(24, 36, 54, 0) 1px 3px),
+    linear-gradient(
+      to bottom,
+      #dbe2e9 0%, #c3ccd6 18%, #adb9c5 47%, #9daab8 53%,
+      #aeb9c4 72%, #c2cbd4 100%);
   border-bottom: 1px solid var(--gd-border-control);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, .9),
@@ -151,8 +222,9 @@ a:hover {
 }
 
 /* The caption sits on grey glass, where secondary ink measures 3.6:1. It
-   keeps primary ink and steps down by size and weight instead, clearing
-   6.6:1 at the darkest stop. */
+   keeps primary ink and steps down by size and weight instead, holding 6.02:1
+   at the darkest stop under the pinstripe — measured, not carried over from
+   the flat bar, which was 6.68. */
 .gd-count {
   flex: 0 0 auto;
   margin-left: auto;
@@ -322,7 +394,11 @@ a:hover {
   appearance: none;
   -webkit-appearance: none;
   cursor: pointer;
-  overflow: hidden;
+  /* No clip. The gloss below traces the pill's inner curve on its own — a 12px
+     radius inside a 13px one behind a 1px border — so there is nothing left to
+     cut back, and the default button's pulse is a halo that has to be allowed
+     out. A button that clipped its own children would keep the glow inside the
+     pill, where it would read as a second sheen rather than as light. */
   vertical-align: middle;
 }
 .gd-btn::before {
@@ -332,7 +408,11 @@ a:hover {
   right: 1px;
   top: 1px;
   bottom: 55%;
-  border-radius: 13px 13px 30px 30px;
+  /* The inner curve of the pill, not the outer one: inside a 1px border the
+     gloss sits on the padding box, where a 13px radius would poke a sliver of
+     white out of both top corners. The bottom pair is a taper rather than a
+     trace, and it is already well inside the frame. */
+  border-radius: 12px 12px 30px 30px;
   background: linear-gradient(to bottom,
     rgba(255, 255, 255, .72), rgba(255, 255, 255, .04));
   pointer-events: none;
@@ -360,11 +440,14 @@ a:hover {
 .gd-btn:focus-visible {
   outline: 2px solid var(--gd-focus-ring);
   outline-offset: 2px;
-  /* The halo replaces the gel's own shadows unless the stack is restated. */
+  /* The halo replaces the gel's own shadows unless the stack is restated, and it
+     has to be the same two blurs section 2 draws: a focused button is not
+     allowed to be the one control on the page with its own focus treatment. */
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, .28),
     0 1px 2px rgba(10, 25, 45, .30),
-    0 0 0 4px var(--gd-focus-halo);
+    0 0 6px var(--gd-focus-halo),
+    0 0 14px 4px var(--gd-focus-halo);
 }
 
 .gd-btn--secondary {
@@ -397,7 +480,7 @@ a:hover {
   line-height: 26px;
   border-radius: 14px;
 }
-.gd-btn--lg::before { border-radius: 14px 14px 34px 34px }
+.gd-btn--lg::before { border-radius: 13px 13px 34px 34px }
 
 .gd-btn--sm {
   height: 22px;
@@ -405,7 +488,64 @@ a:hover {
   line-height: 20px;
   border-radius: 11px;
 }
-.gd-btn--sm::before { border-radius: 11px 11px 26px 26px }
+.gd-btn--sm::before { border-radius: 10px 10px 26px 26px }
+
+/* The default button pulses. This is the one behaviour in Aqua that everybody
+   recognises, and the one thing this theme had flattened: the blue button was
+   drawn correctly and then it just sat there.
+
+   Only the glow moves. Not the fill, not the label, not the geometry — the gel
+   ladder and the gloss are the material, and a material that changed brightness
+   four times a minute is a material you stop trusting. So the pulse is a second
+   box the size of the pill carrying nothing but a halo in --gd-accent-fill, and
+   only its opacity is animated.
+
+   Why it cannot touch the text: the pseudo-element's own paint is empty — no
+   background, no border — so every pixel it contributes lies outside the border
+   box, where a label set 16px inside the padding never reaches. An outer
+   box-shadow is clipped to the outside of its own box by definition, so the
+   halo is transparent over the label by construction and not by luck. And
+   opacity is the property a compositor animates without asking the page to
+   repaint: the frame is a blend of one layer whose box contains no glyphs. No
+   layout, no paint of the button's surface, no shape to move — which is what
+   makes it safe to put a looping animation in a sheet that otherwise guards the
+   reader's motion once, and only once, in section 1.
+
+   The default variant ships as a bare .gd-btn, because gel-button.html emits
+   only the modifiers that differ from the default — so the working selector is
+   the absence of --secondary. The name the design uses for this button is
+   listed as well, because a template that spells it out should not be handed a
+   still button for being explicit. */
+.gd-btn--primary::after,
+.gd-btn:not(.gd-btn--secondary)::after {
+  content: "";
+  position: absolute;
+  /* The border box: absolute positioning resolves against the padding box, and
+     the halo has to start at the visible edge of the pill, not one pixel in. */
+  inset: -1px;
+  border-radius: inherit;
+  box-shadow:
+    0 0 5px 1px var(--gd-accent-fill),
+    0 0 12px 3px var(--gd-accent-fill);
+  /* The resting value, and also the value a reader who never sees the animation
+     gets: what a finished animation returns to. The midpoint of the two
+     keyframes above, so the still button is the same button somebody else sees
+     mid-cycle. */
+  opacity: .45;
+  pointer-events: none;
+  animation: gd-pulse 4.2s ease-in-out infinite;
+}
+
+/* Two still frames, four seconds apart: far enough to be worth waiting for and
+   close enough that the button never looks switched off at the low end. The low
+   stop is a shade under a third rather than zero — Aqua's default button never
+   went dark, it only went quiet — and the high stop stays shy of full opacity,
+   because at full the halo stops reading as light around the pill and starts
+   reading as a second outlined button behind it. */
+@keyframes gd-pulse {
+  0%, 100% { opacity: .28 }
+  50%      { opacity: .62 }
+}
 
 /* Panel header: the navy glass strip. White clears 4.5:1 from roughly the
    first fifth down, and the 13px label never enters the top sliver. */
@@ -836,6 +976,122 @@ a:hover {
 }
 .gd-notice > :first-child { margin-top: 0 }
 .gd-notice > :last-child { margin-bottom: 0 }
+
+/* --- 11. What the browser draws ------------------------------------------ */
+/*
+  Two things on this page are painted by the engine and not by the theme, and
+  both of them turn up in every screenshot a reader takes: the band behind text
+  they dragged across, and the scroll gutter.
+
+  Selection is the accent, which is why its fill is a token. In Graphite the
+  highlight has to lose the blue the same way every other accent surface does,
+  or the one blue thing left on a grey page would be the mark the reader's own
+  hand made.
+
+  The ink is forced rather than inherited, and forced once, here. Inherited, a
+  link inside the selected run would keep its accent ink and sit at 4.14:1 on
+  the highlight — under the 4.5 floor, on the one word the reader is pointing
+  at. Worse, a row the pointer happened to rest on would hand white to a pale
+  band at 1.51:1 and the word would disappear entirely. One ink on a highlight,
+  everywhere: 10.48:1 in Aqua, 10.21:1 in Graphite. Naming the colour again per
+  component would be the same declaration written twice, and the second copy is
+  the one that goes stale.
+*/
+::selection {
+  color: var(--gd-text-primary);
+  background-color: var(--gd-selection);
+}
+
+/* The gutter. 15px, because that is what Aqua's scrollbar measured and what the
+   era's hit target was: a thumb you can catch without aiming.
+
+   This block is an enhancement and says so. Blink and WebKit answer
+   ::-webkit-scrollbar; Firefox has never heard of it and keeps its own
+   scrollbar, which is the correct outcome rather than a compromise — nothing
+   here hides a scrollbar, changes whether one exists, or takes scrolling away.
+   A page long enough to need a gutter still gets one in every engine.
+
+   The arrows are both at the end, which is the Aqua scrollbar: two steppers
+   grouped in the corner instead of one at each cap. Blink gives one button slot
+   at each end and no way to move one, but it also creates the two halves of a
+   double button inside each slot — so hiding the whole start pair and showing
+   both end halves stacks them 15px each, decrement above increment, with the
+   trough running up to the top of the bar. */
+::-webkit-scrollbar { width: 15px; height: 15px }
+
+/* The other half of the gutter: the trough. It sits one step off the page
+   ground with the frame's own hairline on the side facing the content, so the
+   gutter reads as the edge of the page and not as another window. */
+::-webkit-scrollbar-track {
+  background: linear-gradient(to right, #e9ecf1, #eef1f5);
+  border-left: 1px solid var(--gd-border);
+}
+::-webkit-scrollbar-track:horizontal {
+  background: linear-gradient(to bottom, #e9ecf1, #eef1f5);
+  border-left: 0;
+  border-top: 1px solid var(--gd-border);
+}
+
+/* The gel thumb. The gradient runs across the width because the thumb is tall
+   and thin: light on its leading third, falling to the grey at its trailing
+   edge, which is the same overhead light the rest of the sheet uses, rotated to
+   suit the shape. The 1px edge measures 3.22:1 against the trough, because a
+   scrollbar is a control and a control you cannot locate is not a control. */
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(to right, #fbfcfd 0%, #eef1f5 45%, #dde2e8 100%);
+  border: 1px solid #7d8794;
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:horizontal {
+  background: linear-gradient(to bottom, #fbfcfd 0%, #eef1f5 45%, #dde2e8 100%);
+}
+
+/* Under the pointer, and while dragged, the thumb picks up the selection tint —
+   the same token, so it desaturates with everything else in Graphite. */
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active {
+  background: linear-gradient(to right, #ffffff 0%, var(--gd-accent-tint) 100%);
+  border-color: var(--gd-border-control);
+}
+::-webkit-scrollbar-thumb:horizontal:hover,
+::-webkit-scrollbar-thumb:horizontal:active {
+  background: linear-gradient(to bottom, #ffffff 0%, var(--gd-accent-tint) 100%);
+}
+
+::-webkit-scrollbar-corner { background: transparent }
+
+/* Every stepper is off until one is asked for. Without this rule the two button
+   slots stay empty and the trough runs the full height, which is a fine
+   scrollbar and not the one this theme wanted. */
+::-webkit-scrollbar-button { display: none }
+::-webkit-scrollbar-button:vertical:end:decrement,
+::-webkit-scrollbar-button:vertical:end:increment {
+  display: block;
+  height: 15px;
+  background-color: #e8ecf1;
+  border: 1px solid #9aa3ad;
+  background-repeat: no-repeat;
+}
+
+/* Each arrow is two right triangles in two 4px square tiles butted together on
+   the gutter's centre line, because that is the only way a gradient can draw a
+   filled triangle: a gradient fills a square's diagonal half, and half of a
+   triangle plus its mirror is the whole arrow. No image, no glyph, no font —
+   the same discipline the rest of the theme keeps. */
+::-webkit-scrollbar-button:vertical:end:decrement {
+  background-image:
+    linear-gradient(to top left, #4a5158 49%, transparent 51%),
+    linear-gradient(to top right, #4a5158 49%, transparent 51%);
+  background-size: 4px 4px, 4px 4px;
+  background-position: 2.5px 4px, 6.5px 4px;
+}
+::-webkit-scrollbar-button:vertical:end:increment {
+  background-image:
+    linear-gradient(to bottom left, #4a5158 49%, transparent 51%),
+    linear-gradient(to bottom right, #4a5158 49%, transparent 51%);
+  background-size: 4px 4px, 4px 4px;
+  background-position: 2.5px 4px, 6.5px 4px;
+}
 
 /* --- Narrow viewports ---------------------------------------------------- */
 

@@ -1,0 +1,175 @@
+{{- /*
+  The article dateline: who wrote this, when, whether it has changed since, and
+  how long it takes. Everything a reader weighs before the first paragraph.
+
+  Context — a dict:
+    "page"   the page whose dateline this is
+
+  Four facts, in this order: author, date, updated, reading time. The two dates
+  sit next to each other because the second only means anything beside the
+  first; reading time closes the line because it is a promise about the text
+  rather than a fact about the publication.
+
+  Every fact is optional and the line is assembled from whichever ones the page
+  actually has, so a plain undated note still gets its reading time and a signed
+  essay gets all four. The separator is the middot the old inline dateline used.
+*/ -}}
+{{- $page := .page -}}
+
+{{/* --- Who ----------------------------------------------------------------
+  Page front matter first, then the site, then silence. Either place may hold
+  a plain string or a table with name, homepage and avatar, because those are
+  the two shapes people actually write: a one-writer blog signs its posts with
+  a name, a site with more than one writer names the author per page. A table
+  is the only form that can carry a homepage or a face, so the string form is
+  never an error — only a quieter author.
+
+  Nothing renders when neither place names anyone, and that is the honest
+  default rather than a missing feature. On a personal blog the author is the
+  site, and the site's name is already in the tab, in the header and in the
+  footer; a byline repeating it above every article is three facts saying one
+  thing. A byline earns its line on the site where it can disagree with the
+  masthead, which is exactly the site that configures one.
+
+  schema.html reaches the opposite conclusion about the same silence, and is
+  right to: a crawler needs an author for a valid BlogPosting, so it falls
+  back to the site as an Organization. A reader needs no such reassurance.
+*/ -}}
+{{- $name := "" -}}
+{{- $home := "" -}}
+{{- $avatar := "" -}}
+{{- with ($page.Params.author | default site.Params.author) -}}
+  {{- if reflect.IsMap . -}}
+    {{- with .name }}{{ $name = printf "%v" . }}{{ end -}}
+    {{- with .homepage }}{{ $home = printf "%v" . }}{{ end -}}
+    {{- with .avatar }}{{ $avatar = printf "%v" . }}{{ end -}}
+  {{- else -}}
+    {{- $name = printf "%v" . -}}
+  {{- end -}}
+{{- end -}}
+
+{{/* A face resolves the way a cover does — page bundle first, then assets/ —
+     and then it has to survive one more question, because a missing cover and a
+     missing avatar fail differently. A cover is a meta tag: an unresolvable one
+     is invisible to the reader and visible to the author in the unfurl, so
+     opengraph.html lets it stand. An avatar is a picture in the dateline, and a
+     broken one is a torn glyph on every article the site publishes. So the last
+     branch is a real check, not a trust: the file must exist under static/, and
+     if it does not, the byline simply has no face.
+
+     A remote URL is not accepted, deliberately. Nothing here can verify it, and
+     an avatar is on every article — pointing one at another host would add a
+     third-party request to every page of a theme whose whole pitch is that it
+     loads nothing it did not write. An author with a face to publish has a file
+     to put in assets/ or static/.
+
+     The face hangs off the name, because it is decoration for a name that is
+     already there: no name, no avatar, and alt="" so a screen reader does not
+     announce the same person twice. Size lives in width and height attributes
+     because the stylesheet has no avatar rule yet — an unsized 256px face would
+     push the dateline out of the window, and the attributes also hold the space
+     so the line cannot jump when it loads. Sixteen is the meta line box itself,
+     so a face never makes the dateline taller than the line it sits in; a real
+     rule in chrome.css can override both attributes later without moving the
+     page. Not lazy: this is the first screen of the article. */ -}}
+{{- $avatarURL := "" -}}
+{{- with $avatar -}}
+  {{- $candidate := printf "%v" . | strings.TrimPrefix "/" -}}
+  {{- with $page.Resources.GetMatch $candidate -}}
+    {{- $avatarURL = .RelPermalink -}}
+  {{- else -}}
+    {{- with resources.Get $candidate -}}
+      {{- $avatarURL = .RelPermalink -}}
+    {{- else -}}
+      {{- /* The bare path is checked as well as the one under static/, because a
+             project may set staticDir to something else and the author will
+             still have written the name the way they write it in HTML. */ -}}
+      {{- if or (os.FileExists (path.Join "static" $candidate)) (os.FileExists $candidate) -}}
+        {{- $avatarURL = $candidate | relURL -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{/* --- When ---------------------------------------------------------------
+  A zero date is not a date. Hugo hands an undated page the zero instant, and
+  formatting that publishes the year one onto the page, so an undated page gets
+  no date rather than a wrong one. */ -}}
+{{- $date := "" -}}
+{{- if not $page.Date.IsZero -}}{{ $date = $page.Date.Format "2006-01-02" }}{{ end -}}
+
+{{/* --- Changed since ------------------------------------------------------
+  "Updated" is printed only when lastmod is more than a week after the date.
+
+  Most of what Hugo puts in Lastmod is not an editorial statement. The default
+  chain is git, then front matter, then the date itself: with enableGitInfo on,
+  Lastmod is whatever commit touched the file last, which a rebase, a bulk
+  reformat or a one-line link fix all move without changing a word of the
+  argument. Without it, Lastmod equals Date and this block never fires at all.
+  Nothing in that number measures how much the piece changed, and no template
+  can look at a diff.
+
+  So the threshold has one job: separate coming back to a published piece from
+  still writing it. A week is where this theme draws that line. Inside a week
+  the edits are part of the writing — a comma, a stale anchor, a sentence moved
+  up a paragraph — and calling the result "updated" reports housekeeping to
+  someone who has not read the piece yet. Past a week the author returned to
+  something already published, which is the one fact a returning reader wants.
+
+  It also cannot print the same date twice: seven days apart, the two strings
+  always differ. The cost is real and worth stating — a genuine rewrite on day
+  five is invisible. The rule buys silence on every post, every build, in
+  exchange for missing an occasional early revision, and a theme that cries
+  "updated" on its own typo fixes teaches readers to skip the line.
+
+  .AddDate and .After rather than arithmetic on Unix seconds: a date is a date
+  in whatever timezone the author wrote it, and 604800 is a number nobody can
+  audit. */ -}}
+{{- $updated := "" -}}
+{{- if and (not $page.Date.IsZero) (not $page.Lastmod.IsZero) -}}
+  {{- if $page.Lastmod.After ($page.Date.AddDate 0 0 7) -}}
+    {{- $updated = $page.Lastmod.Format "2006-01-02" -}}
+  {{- end -}}
+{{- end -}}
+
+{{/* --- How long ------------------------------------------------------------
+  A translation key with a count, not a number glued to "min": the unit is not
+  English in most of the world, and "4 分" is not a thing a template can
+  assemble from a numeral and a suffix. */ -}}
+{{- $minutes := "" -}}
+{{- with $page.ReadingTime -}}
+  {{- $minutes = i18n "reading_time" (dict "Count" .) -}}
+{{- end -}}
+
+{{- /* One flex item per datum, with the separator carried inside it rather
+       than between them. .gd-meta--article is a flex row with a 10px column
+       gap, so a bare " · " text node between two spans becomes an anonymous
+       flex item of its own and earns 10px on both sides — the dot ends up
+       floating in 20px of air and the line reads as three facts and a stray
+       punctuation mark. Hung off the front of the item it belongs to, the dot
+       travels with its neighbour and the gap stays what the sheet says it is.
+
+       $sep is declared before the branches and set inside them, which is the
+       one piece of state in this file: four optional data make eleven possible
+       orderings, and eleven hand-written "does anything precede me" conditions
+       is how a leading or a doubled dot ships. */ -}}
+{{- if or $name $date $updated $minutes }}
+<p class="gd-meta gd-meta--article">
+  {{- $sep := false -}}
+  {{- with $name }}
+  <span>{{ if $sep }}· {{ end }}{{ $sep = true -}}
+    {{- with $avatarURL }}<img src="{{ . }}" alt="" width="16" height="16"> {{ end -}}
+    {{- if $home }}<a href="{{ $home }}">{{ . }}</a>{{ else }}{{ . }}{{ end -}}
+  </span>
+  {{- end }}
+  {{- with $date }}
+  <span>{{ if $sep }}· {{ end }}{{ $sep = true -}}<time datetime="{{ . }}">{{ . }}</time></span>
+  {{- end }}
+  {{- with $updated }}
+  <span>{{ if $sep }}· {{ end }}{{ $sep = true -}}{{ i18n "updated" }} <time datetime="{{ . }}">{{ . }}</time></span>
+  {{- end }}
+  {{- with $minutes }}
+  <span>{{ if $sep }}· {{ end }}{{ $sep = true -}}{{ . }}</span>
+  {{- end }}
+</p>
+{{- end }}

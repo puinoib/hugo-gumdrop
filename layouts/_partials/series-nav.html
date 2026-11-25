@@ -1,0 +1,115 @@
+{{- /*
+  Series navigation: where this piece sits in a sequence, and the way to the
+  other parts.
+
+  Context — a dict:
+    "page"   the page to place
+
+  A series is a taxonomy, so membership is Hugo's answer and not a second
+  parser written here: GetTerms reads whatever the site sorted into that term,
+  accepts the string form and the list form of the front matter key, and costs
+  nothing on the page that has none. A post in no series returns an empty list
+  and this partial returns before opening anything — an empty window would be a
+  heading promising neighbours that do not exist.
+
+  The order is Hugo's, in both branches, and the branch is the whole argument.
+  A taxonomy term's .Pages is sorted by the taxonomy's own weight first — the
+  documented key is series_weight — and newest first after it. Newest first is
+  the right order for a tag page and the wrong one for a series: it numbers the
+  last instalment Part 1. So when the author has used Hugo's weight lever the
+  term collection is used exactly as Hugo built it, and when they have not, the
+  same pages are asked for by .ByDate, which is the order a series is read in.
+  Both are Hugo sorts. Neither is a comparator written here, and the page that
+  says "Part 2 of 3" cannot disagree with /series/<name>/, which lists the same
+  pages.
+
+  The position is derived from that same slice rather than from anything the
+  author wrote, which is why it cannot drift: "Part 2 of 3" and the list below
+  it are one array read twice. A page that is somehow not in its own term gets
+  no window rather than "Part 0 of 3".
+
+  The window is a sibling of the article, never a section inside it. A series is
+  a list, a list is a window, and one window at a time is the rule this theme is
+  organised around. The dict is built once and handed to both open and close,
+  the same contract related.html uses, so the body flag cannot disagree and
+  leave an unclosed section behind.
+
+  The id is spelled out rather than derived from the title, for the reason
+  related.html spells out its own: a translated series name anchorizes to
+  whatever the current language has, and a CJK name anchorizes to nothing at
+  all — an id that changes with the language is not an id. A page in more than
+  one series takes an index suffix, which is stable in every language.
+
+  The body is the chip row, not the row list, and that is a decision about what
+  the stylesheet can say honestly. .gd-row is the link idiom and its hover
+  paints the full navy selection; there is no rule for a row that is not a
+  control, so an inert row for the current part would advertise a click it
+  cannot deliver — a dead end wearing a hover state. .gd-chip[aria-current] is
+  the one rule in the sheet written for exactly this: the current item keeps the
+  pill, loses the paper, and sinks into a well, which is the same treatment a
+  selected row gets. The chip row is also the theme's existing idiom for a set
+  of small items with one of them current — the language switcher — so this is
+  reuse rather than a third vocabulary. If the stylesheet ever grows a
+  non-hovering current-row rule, the body can become rows without touching the
+  window.
+*/ -}}
+{{- $page := .page -}}
+{{- with $page -}}
+  {{- range $index, $term := .GetTerms "series" -}}
+    {{- $parts := $term.Pages -}}
+    {{- $total := len $parts -}}
+    {{- /* A series of one is not a series. The window would hold a caption
+           counting to one and a single inert chip naming the page the reader is
+           already on, which is a lot of furniture for no information. */ -}}
+    {{- if gt $total 1 -}}
+      {{- /* Did the author sort this series by hand? Weight is Hugo's lever and
+             a page that set one meant it, so the term's own order wins. The
+             check is on the truthiness of the param, not on its presence:
+             weight zero is what "unset" means to Hugo, and a series where every
+             part carries zero has simply not been ordered. */ -}}
+      {{- $weighted := false -}}
+      {{- range $parts -}}
+        {{- if .Params.series_weight -}}{{- $weighted = true -}}{{- end -}}
+      {{- end -}}
+      {{- if not $weighted -}}{{- $parts = $term.Pages.ByDate -}}{{- end -}}
+      {{- /* First pass: find this page in that order. Nothing is printed
+             before the number is known, because the number is the caption on
+             the title bar. */ -}}
+      {{- $current := 0 -}}
+      {{- range $i, $part := $parts -}}
+        {{- if eq $part.RelPermalink $page.RelPermalink -}}{{- $current = add $i 1 -}}{{- end -}}
+      {{- end -}}
+      {{- if gt $current 0 -}}
+        {{- $id := "series" -}}
+        {{- if gt $index 0 -}}{{- $id = printf "series-%d" (add $index 1) -}}{{- end -}}
+        {{- /* The name rides on the title because "Series" alone opens a window
+               that never says which one. The middot joins them because it is
+               the separator the theme already uses to put two facts in one
+               title — head.html joins page and site the same way — and because
+               a colon is a different glyph in Chinese and Japanese, so a
+               literal ":" in a template is a typo in two of the three languages
+               this theme ships. */ -}}
+        {{- $window := dict
+              "title" (printf "%s · %s" (i18n "series") $term.LinkTitle)
+              "tag" "h2"
+              "id" $id
+              "count" (i18n "part_of" (dict "Current" $current "Total" $total)) -}}
+        {{ partial "window-open.html" $window }}
+        {{- /* Second pass: the same slice, now as the list. The current part is
+               a span, so it costs no tab stop and cannot be mistaken for a
+               destination, and aria-current="page" is what tells a screen
+               reader which chip is the page it is already on. */}}
+        <ol class="gd-chips">
+          {{- range $parts }}
+            {{- if eq .RelPermalink $page.RelPermalink }}
+          <li><span class="gd-chip" aria-current="page">{{ .LinkTitle }}</span></li>
+            {{- else }}
+          <li><a class="gd-chip" href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>
+            {{- end }}
+          {{- end }}
+        </ol>
+        {{ partial "window-close.html" $window }}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}

@@ -98,3 +98,198 @@ data-appearance="{{ site.Params.appearance | default "aqua" }}"
 3. 每处新增文案都在 `i18n/en.yaml` 里有键
 4. 无 JS、无 webfont、无对外请求（新增的只有 `<meta>` 与 `<link rel=alternate>`）
 5. 新 CSS 只用 `--gd-*` token，不出现字面颜色（渐变 stop 例外，须登记在 tokens.css）
+
+---
+
+# 第 2 轮：更致敬原版
+
+## 一手资料（可直接引用的 Apple 原文）
+
+2002 年 Apple 的 Aqua 页面（web.archive.org 快照）三句话，是本轮全部设计判断的依据：
+
+1. 「Title bars of windows are no longer platinum gray, but a subtle blending of
+   translucent stripes.」——标题栏是条纹的。
+2. 「Instead of a border around a window, a drop shadow adds depth to your
+   perception. This shadow grows larger for the window in the foreground, adding
+   a visual cue to how many windows you have open.」——阴影表达层级，且随前台变化。
+3. 「The focus of the user interface gains a hazy glow, instead of harsh lines.」
+   ——焦点是朦胧光晕，不是硬线。
+
+同期 HIG 与设计史资料补充：标题栏 22px；滚动条 15px 槽宽、凝胶滑块、箭头同置一端；
+普通按钮白、默认按钮蓝（Graphite 下为石墨）；**默认按钮会脉动**。
+
+## 由这些事实推翻的三处现况
+
+| 现况 | Apple 的实际情况 | 结论 |
+|---|---|---|
+| 标题栏是纯玻璃渐变，无条纹 | 标题栏是半透明条纹 | 必须加条纹 |
+| 默认按钮静态 | 默认按钮脉动 | 必须加脉动 |
+| 焦点是硬描边 + 光晕 | 朦胧光晕而非硬线 | 必须软化，但不许牺牲 3:1 |
+
+## 对第 1 轮「无条纹」论证的修正
+
+第 1 轮的 README 论证说「Apple 指引是列表和滚动文字区为白底」，据此得出「不要条纹」。
+推理错了一步：Apple 说的是**文字区**不是条纹的，没说**窗口镶边**不是条纹的。真实 Aqua 是
+「条纹镶边 + 白色内容槽」。而 WWDC 2001 讲稿说得更直白：「Mac OS X 的窗口、对话框、
+调色板、工具窗口，所有窗口类型都有细条纹背景」。
+
+所以正确结论是：**条纹在镶边上，白底在阅读面上，任何句子都不落在纹理上**。
+这比「有条纹底」更接近原版，也比「完全没条纹」更接近原版。
+
+## 本轮范围
+
+- **F 材质保真**：标题栏条纹、默认按钮脉动、朦胧焦点光晕、窗口阴影分层、Aqua 滚动条、
+  选区色。全部 token 化，Graphite 必须同步覆盖，reduced-motion 必须真的掐掉脉动。
+- **G 散文完整性**：`alert` 短代码（Apple 的三级 alert：note/caution/stop，
+  蓝/黄/红图标），宽表格溢出，脚注样式。
+- **H 有用性**：系列文章导航（part N of M）、作者、更新日期。
+
+## 接口契约（本轮预先定死，子任务不得各自发明）
+
+i18n 已冻结为 32 键，三语言一致。本轮新增键：`series`、`part_of`、`updated`、
+`alert_label`、`alert_note`、`alert_caution`、`alert_stop`。
+
+`alert` 短代码的级别名用 Apple 原文 note / caution / stop，不用 info / warn / error——
+后者描述的是技术严重度，前者描述的是读者接下来该做什么。
+
+## 第 2 轮验收记录（负责人实测，非子任务自述）
+
+G 交付后我独立复核：
+
+- `/tmp/build-G` 快照：30 页，HTML5 结构错误 0。
+- alert 三级渲染正确，`level="typo"` 静默回退为 note（不 warnf——因为 `--panicOnWarning`
+  会把警告变成构建失败，主题不该拿自己的词汇表惩罚作者）。
+- `role="alert"` 出现 0 次（正确：那是 live region，用于动态内容）。
+- `<img>`/`<svg>` 出现 0 次：图标是纯 CSS。
+- i18n 键名泄漏 0 次。
+
+**宽表格的行为，我用 Chrome CDP 直接量了 DOM**，因为这是本轮唯一「说量过了」的断言：
+
+```
+tableDisplay    block
+overflowX       auto
+tableWidth      605   boxWidth 605
+scrollWidth     784   clientWidth 605   overflowing true
+breaksRight     false        ← 关键：没有顶出正文栏右边缘
+thMinInline     112px  (= 7rem, 生效)
+cols            7
+```
+
+与 G 自述的数字逐个吻合。它发现的根因值得记下来：原 `overflow-x: auto` 是**死代码**，
+因为 `display:block` 且 `width:auto` 的表格会 shrink-to-fit，永远不溢出；真正让溢出
+成立的是 `th/td` 上的 `min-inline-size`，它把 min-content 抬到超过容器宽。
+
+## 一个决定：删掉 alert_label
+
+契约里 `alert_label` 没有模板应答。删，而不是硬找个地方用它。理由是第一轮自己立的规矩：
+契约即接口，留一个「以防万一」的键就是漂移。G 用 `aria-labelledby` 指向可见标题，
+`<section>` 被自己的可见文字命名，读屏念「Caution, region」，语义已经正确，不需要再叠隐藏前缀。
+
+代价：三语言从 32 键降为 31 键。收益：`comm -23`（用了但没有）为空，契约零缺口。
+
+## 工具环境的一处故障（与本项目无关）
+
+`agent-browser` 在这台机器上不可用：node 链接 `libsimdjson.33.dylib`，Homebrew 已升到
+`.34`，是悬空符号链接。绕过方式是直接用本机 Chrome 的 CDP 求值。若后续要长期做视觉验收，
+这个需要修（`brew reinstall node`），否则每次都得手写 CDP 客户端。
+
+## 独立核查：RSS 与渲染钩子的交汇（本轮新增发现）
+
+渲染钩子会改写图片和链接，feed 是另一套输出路径，两者交汇处是典型失效点。实测结论：
+
+**RSS 没有断链问题，但原因是 Hugo 兜住了，不是我们做对了。** 页面里是
+`src="/avatar-512.png"`（相对），feed 的 description 里被自动绝对化成
+`https://example.org/avatar-512.png`。Hugo 的 RSS 输出会绝对化 summary 里的 URL。
+这一点值得记下来：如果将来我们把 `.Summary` 换成 `.Content` 或自定义 feed 模板，
+这个兜底就会消失，届时必须自己读 `absURL`。
+
+## 发现一个隐藏依赖：图注依赖站点配置
+
+同一段 Markdown（图片独占一段，带 title）：
+
+| 站点是否设置 `wrapStandAloneImageWithinParagraph = false` | 输出 | 合法性 |
+|---|---|---|
+| 配了 | `<figure>` + `<figcaption>`（真图注） | 合法 |
+| 没配 | `<p><img title="...">`（图注退化为 tooltip） | 合法，但降级 |
+
+原因：没配时 Goldmark 把图片包进 `<p>`，钩子的 `.IsBlock` 为 false，于是走行内分支。
+两年前那轮的修复引入了一个**主题无法自己满足的前提**——Hugo 不合并主题 config 里的
+`[markup.goldmark.parser]`。
+
+判断：**接受这个降级，但必须写进 README**，因为用户会照着文档写却拿不到图注，而
+README 现在只说了「推荐设置」，没说「不设会少什么」。这是文档缺陷，不是代码缺陷。
+
+## 第 2 轮验收记录：F（材质保真）
+
+F 自述的每一条我都独立复核过，含它最容易糊弄的两处。
+
+**静态层**：编译产物里 `repeating-linear-gradient(to bottom,rgba(24,36,54,.065)…)` 在标题栏；
+关键帧 `@keyframes gd-pulse{0%,100%{opacity:.28}50%{opacity:.62}}` —— **只动 opacity**，
+没有任何 layout 或 paint 属性；`--gd-selection` 两套值（`#b5d5ff` / `#cdd0d4`）。
+
+**reduced-motion，我真的模拟了媒体特性去测**，不是读 CSS 推断：
+
+```
+rm: true          ← Emulation.setEmulatedMedia 生效
+dur: 0.001s       ← 被守卫压到 1ms
+iter: 1
+o1 = o2 = 0.45, frozen   ← 700ms 后不透明度没动
+```
+
+关键点：静止值恰好是它声明的 resting 0.45，停在该停的地方，不是随机帧。守卫靠 `*::after`
+匹配到伪元素且 `!important` 压过简写——这条链成立。
+
+**对比度**，我独立复算，与它给的表逐位吻合：
+
+| 对 | Aqua | Graphite | 门槛 |
+|---|---|---|---|
+| 选中文字 ink on selection | 10.48 | 10.21 | 4.5 |
+| 焦点环 on body | 3.88 | 3.88 | 3.0 |
+| 焦点环 on ground | 3.39 | 3.39 | 3.0 |
+| 白字 on 默认按钮填充 | 5.54 | 5.53 | 4.5 |
+
+**唯一一处有回归风险的改动**：为让光晕外溢而移除了 `.gd-btn` 的 `overflow:hidden`。
+我用几何量验过，不用看图：`::after` inset `-1px`，阴影 `0 0 12px 3px` 最远 15px，
+按钮 x=43 / 宽 110，所在窗口 x=20 / 宽 701 → `btnInsideWindow: true`，光晕碰不到边界。
+gloss 半径 12px 对按钮 13px，正好差 1px 贴合内曲线——这就是它说的修正。
+
+**一个只有读模板才会发现的事实**：`.gd-btn--primary` 在 DOM 里根本不存在。
+`gel-button.html` 对默认变体不输出任何修饰类（"Only non-default modifiers are emitted"），
+所以生效选择器是 `:not(.gd-btn--secondary)`。F 发现了这点并把两个选择器都写上并注明原因。
+这是本轮最容易被写错、且写错了不会报错而只是「脉动不出现」的地方。
+
+## F 留给负责人的一个判断
+
+首页的 intro 窗口被定为前景（更深的阴影），「Recent Posts」列表是次级——因为它确实是
+页面上第二个窗口。这符合 Apple 的「阴影表达层级」，但在首页语境下，列表才是读者真正要
+看的东西。要改需要模板层给一个 class（F 的范围之外）。
+
+**决定：维持现状。** 理由是把「第一个窗口是前景」当作硬规则更好解释，也更好预测；
+为了首页一种情形引入一个只影响阴影深浅的 class，会让这条规则变成特例的集合。
+如果将来有人抱怨首页列表「看起来不重要」，那说明阴影差异过大，该调的是差值而不是规则。
+
+## 为填 demosite 而发现的两个真 bug（子路径部署）
+
+要填 `demosite` 就得真部署，而 GitHub Project Pages 部署在 `/repo/` 子路径下。
+一验就露出两处**我第一轮写的代码**里的缺陷：
+
+**1. `relURL` 不吃带前导斜杠的路径。** 渲染钩子对 static 文件回退到作者原样写下的
+`/avatar.png`。直觉上 `relURL "/avatar.png"` 应该加上 base path，实测不是：
+
+```
+$d | relURL            → /avatar.png              ← 子路径丢了
+$d | strings.TrimPrefix "/" | relURL → /sub/avatar.png   ← 正确
+```
+
+`relURL` 把以 `/` 开头的路径当作「已经是根路径」直接返回。先去掉斜杠才让它变成相对路径，
+从而应用 base path。根部署下两种写法等价，所以本地一直看不出问题。
+
+**2. `figure` 短代码漏了同一条规则。** 我只修了 `render-image.html` 就以为完事，
+重新扫输出才发现短代码产出的 `href=/avatar-512.png` 和 `src=/avatar-256.png` 仍是裸路径。
+
+这是本轮的一个教训，值得单独记：**修了一个入口不等于修好了这一类**。同一个语义
+（static 路径要经 base path）有两个出口，我检查了其中一个就宣布完成。以后凡涉及
+「输出 URL」的改动，必须把所有产出 URL 的模板一起扫一遍。
+
+现在的状态：子路径部署下残留裸路径 0 处，根部署无回归，远程 URL 不受影响
+（绝对 URL 在上游就被跳过，不会进这个分支）。

@@ -17,8 +17,14 @@ enableRobotsTXT = true
 
 # One taxonomy is enough to show both the term page and the taxonomy list;
 # the theme styles each of them.
+#
+# `series` is not one of Hugo's default taxonomies, so it has to be named here
+# before `series: ["..."]` in any front matter means anything: an undeclared
+# taxonomy is silently an ordinary param, and a theme cannot enable one on the
+# site's behalf without also claiming the URL space for it.
 [taxonomies]
   tag = "tags"
+  series = "series"
 
 # Six posts over two pages, so the pager is part of the demo rather than a
 # feature nobody sees.

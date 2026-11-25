@@ -1,9 +1,13 @@
 {{ define "main" }}
 {{/* One window per article: the title bar is the h1, so the prose below must
      never open with one. */}}
-{{- $date := "" -}}
-{{- if not .Date.IsZero -}}{{ $date = .Date.Format "2006-01-02" }}{{ end -}}
-{{- $window := dict "title" .Title "tag" "h1" "count" $date "id" "article" "class" "gd-article" -}}
+{{/* No caption on the title bar. It used to carry the date, back when the date
+     was the only thing the article said about itself; post-meta.html now owns
+     when this was published and when it changed, and a title bar repeating the
+     first of those directly above the line that prints it is the same fact
+     twice in one window — the thing this theme refuses everywhere else. A
+     window with nothing to add to its own title adds nothing. */}}
+{{- $window := dict "title" .Title "tag" "h1" "id" "article" "class" "gd-article" -}}
 {{ partial "window-open.html" $window }}
 
   {{/* The trail sits inside the window because the window is the document: a
@@ -16,22 +20,15 @@
        than by a second hairline of its own. */}}
   {{ partial "breadcrumbs.html" . }}
 
-  {{/* The dateline carries the date and the reading time only. Terms appear
-       once, as chips after the prose; printing them here as well would say the
-       same thing twice inside a single window.
+  {{/* The dateline is its own partial because it is the article's identity:
+       who wrote it, when, whether it has changed since, and how long it takes.
+       page.html no longer has an opinion about which of those a page has — the
+       partial reads what the page carries and prints nothing it lacks.
 
-       The minutes are a translation key with a count, not a number glued to the
-       string "min": the unit is not English in most of the world, and "4 分" is
-       not a thing a template can assemble from a numeral and a suffix. */}}
-  {{- if or $date .ReadingTime }}
-  <p class="gd-meta gd-meta--article">
-    {{- with $date }}
-    <time datetime="{{ . }}">{{ . }}</time>
-    {{- end }}
-    {{- if and $date .ReadingTime }} · {{ end }}
-    {{- if .ReadingTime }}{{ i18n "reading_time" (dict "Count" .ReadingTime) }}{{ end }}
-  </p>
-  {{- end }}
+       It stays inside the window, directly under the breadcrumbs, because it
+       belongs to the document rather than to the chrome, and it closes the
+       meta block with its own rule rather than a second hairline. */}}
+  {{ partial "post-meta.html" (dict "page" .) }}
 
   {{/* On by default: a long essay earns a contents list, a short note does
        not, and toc.html already knows the difference. */}}
@@ -72,9 +69,24 @@
 
 {{ partial "window-close.html" $window }}
 
-{{/* Related reading is its own window, after the article closes, because a
-     list is always a window. Nesting it inside the article would put two
-     documents in one frame and make the recommendations look like part of the
-     piece. */}}
+{{/* Two sibling windows, and the order between them is an argument about what
+     a reader wants next.
+
+     The series goes first because it is not a suggestion, it is the rest of
+     the piece the reader is already in. Someone on part two is mid-sentence in
+     a longer thought, and the link to part three is the continuation of the
+     page they chose — the only link below the prose that answers "what was I
+     reading" rather than "what else might I like".
+
+     Related reading is second because it is the looser claim of the two. It
+     guesses from shared tags, it is right maybe half the time, and it reads as
+     an advertisement when it appears before the obvious next thing. Giving the
+     certainty the inner position and the guess the outer one is the whole
+     ordering rule; if a third window is ever added, it belongs on the other
+     side of related.
+
+     Neither is inside the article window. Related reading has said so since it
+     was written — a list is a window — and a series is a list. */}}
+{{ partial "series-nav.html" (dict "page" .) }}
 {{ partial "related.html" (dict "page" .) }}
 {{ end }}

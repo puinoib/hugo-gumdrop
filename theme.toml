@@ -7,10 +7,12 @@ licenselink = "https://github.com/puinoib/hugo-gumdrop/blob/main/LICENSE"
 # the first thing a visitor reads, so it says what the theme actually is.
 description = "A Hugo blog theme in the early-2000s Mac OS X Aqua idiom: one window per article, glass title bars, gel buttons, gumdrop traffic lights. Zero JavaScript, zero webfonts, two appearances."
 homepage = "https://github.com/puinoib/hugo-gumdrop"
-# Required for the theme directory and still unset: the demo has to be deployed
-# somewhere before this can be filled in. Left empty rather than pointed at a URL
-# that 404s.
-demosite = ""
+# The live demo. The theme directory requires this, and an empty string is a
+# theme nobody can try before installing. The URL is determined by the repository
+# rather than chosen, so it can be written down before the first deploy: the
+# Demo site workflow publishes exampleSite here, and the one manual step is
+# setting Pages to deploy from GitHub Actions in the repository settings.
+demosite = "https://puinoib.github.io/hugo-gumdrop/"
 tags = ["blog", "retro", "aqua", "macos", "skeuomorphic", "light", "minimal", "responsive", "no-js", "multilingual", "i18n"]
 features = [
   "One window per article, one window per list",

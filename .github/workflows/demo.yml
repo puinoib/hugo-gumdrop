@@ -1,0 +1,68 @@
+name: Demo site
+
+# The theme directory will not list a theme without a URL a visitor can open, and
+# `demosite` in theme.toml has been empty since the first commit. This is the
+# cheapest honest way to fill it: the example site is already the theme at its
+# best, the repository is already on GitHub, and Pages needs no account anyone
+# has to create.
+#
+# One manual step cannot be done from here and is worth stating plainly: in the
+# repository settings, Pages must be set to deploy from GitHub Actions. Until
+# that switch is flipped this workflow runs and fails at the deploy step, which is
+# a loud, correct failure rather than a silent one.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# A demo site is a preview of one commit. Two deploys racing each other would
+# publish the older one second, so they queue instead of cancelling.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: latest
+
+      - id: pages
+        uses: actions/configure-pages@v5
+
+      # --baseURL is passed rather than configured, because exampleSite's own
+      # baseURL is a placeholder that is correct for local development and wrong
+      # for every deployed copy. A relative-URL site would not need this, but a
+      # feed, a sitemap and an og:image all need absolute ones.
+      #
+      # --minify is on here and not in the build workflow: this job publishes,
+      # and the other one is testing what the source says.
+      - name: Build the example site for Pages
+        run: |
+          cd exampleSite
+          hugo --baseURL "${{ steps.pages.outputs.base_url }}/" \
+               --panicOnWarning --logLevel warn --minify --gc
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: exampleSite/public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

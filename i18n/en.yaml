@@ -56,6 +56,22 @@ archive: Archive
 # --- Related ------------------------------------------------------------
 related: Related reading
 
+# --- Series -------------------------------------------------------------
+# A multi-part post says where it sits. "Part 2 of 4" rather than "2/4", because
+# the second reads as a fraction and a reader who arrives mid-article should not
+# have to work out what is being counted.
+series: Series
+part_of: "Part {{ .Current }} of {{ .Total }}"
+updated: Updated
+
+# --- Alerts -------------------------------------------------------------
+# Apple's own three alert levels, which is why they are named this way and not
+# "info/warn/error". A note teaches, a caution warns, a stop says the next click
+# is expensive.
+alert_note: Note
+alert_caution: Caution
+alert_stop: Stop
+
 # --- Breadcrumbs --------------------------------------------------------
 breadcrumb: Breadcrumb
 

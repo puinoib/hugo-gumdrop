@@ -57,6 +57,14 @@
        with an image media type and no pixels, and asking it for .Width stops
        the build, so the subtype decides, not the media type. */ -}}
 {{- $raster := slice "jpeg" "png" "gif" "webp" "tiff" "bmp" "avif" -}}
+{{- /* A destination that resolved to nothing is a path the site publishes
+       verbatim — a file in static/, or a URL written by hand. It is not
+       emitted as the author typed it: a site served from a subpath (GitHub
+       project Pages, most documentation hosts) publishes at /repo/ rather than
+       /, and a literal "/avatar.png" written in Markdown would point at the
+       domain root and 404 on every page. relURL prefixes the site's base path
+       and leaves remote URLs, protocol-relative URLs and fragment-only links
+       alone, which is exactly the set of things that must not be rewritten. */ -}}
 {{- $src := $dest -}}
 {{- $width := "" -}}
 {{- $height := "" -}}
@@ -69,6 +77,21 @@
     {{- $width = .Width -}}
     {{- $height = .Height -}}
   {{- end -}}
+{{- else -}}
+  {{- /* Nothing resolved, so this is a published path rather than a build
+         input — a file in static/, or a URL written by hand.
+
+         The leading slash has to come off before relURL sees it, and this is
+         the whole subtlety: relURL treats a path that starts with "/" as
+         already rooted, so it returns it unchanged. On a site served from a
+         subpath — GitHub project Pages, most documentation hosts — that
+         publishes the page at /repo/post/ while the image still points at
+         /avatar.png, which is the domain root, and 404s. Trimming the slash
+         makes the path relative, which is what lets the base path be
+         applied: /sub/avatar.png instead of /avatar.png. A remote URL or a
+         data: URI never reaches here, because the lookup block above skips
+         absolute destinations entirely. */ -}}
+  {{- $src = $dest | strings.TrimPrefix "/" | relURL -}}
 {{- end -}}
 
 {{- $alt := .PlainText -}}
