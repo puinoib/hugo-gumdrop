@@ -349,6 +349,31 @@ Everything that is spoken is translated: breadcrumb, pagination, the current
 language, the sentence a new-tab link appends, and the name of a heading's
 self-link. A decorative arrow never carries meaning on its own.
 
+## Checking your copy
+
+There is no CI for this theme, and that is deliberate: it runs on Hugo's binary,
+so it can be checked with Hugo's binary. One script, no services, no accounts.
+
+```bash
+./scripts/check.sh
+```
+
+It builds the example site, then builds a site that configured nothing, then a
+Graphite one, then one that uses every level of the alert shortcode, and finally
+checks that no window is nested inside another. Each of those exists because
+something broke once:
+
+- The two required settings above fail silently when dropped, so the script
+  checks the demo site still carries them.
+- An untitled site is what `hugo new site` gives you, and it used to render an
+  empty `<title>`, an empty `<h1>` and a link with no name.
+- The minifier strips the quotes from `[data-appearance="graphite"]`, so a check
+  written the obvious way passes while the shipped CSS has lost the block.
+- An unknown alert level must fall back rather than fail a build, because you
+  will type `level="warning"` eventually.
+
+Run it before you tag a release. It takes a few seconds and needs nothing but Hugo.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).

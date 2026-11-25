@@ -73,108 +73,106 @@ Nothing is removed. Two things to check:
 
 ## Unreleased
 
-Nothing yet.
+### Removed
 
-## Unreleased
+- **GitHub Actions.** Two workflows built the theme on the floor Hugo version, on
+  the newest, on a bare site and on Graphite, plus one that published the demo.
+  Both are gone. A theme that runs on Hugo's binary should be checkable with
+  Hugo's binary, and requiring a service account to verify a stylesheet is a lot
+  of machinery for a folder of CSS.
+
+  The checks were not thrown away with the machinery. `scripts/check.sh` runs the
+  same six locally: the two settings Hugo will not carry from a theme, a site
+  that configured nothing, Graphite, every level of the alert shortcode, and the
+  rule that no window is nested inside another. Every one exists because
+  something broke once, and most of them fail silently.
+
+  The demo is published by hand now; `theme.toml` says what the command is.
 
 ### Added
 
-- **Print styles for the chrome.** A page printed from this theme was printing a
+- **Print styles for the chrome.** A page printed from this theme printed a
   window: grey page ground, drop shadow, glass title bar, traffic lights, the tab
-  bar, the pager and the skip link, all on paper. Now the window stops being a
-  window — the ground and the shadow go, the title bar becomes a heading with a
-  rule under it, and what cannot be clicked with a pen is dropped. The prose
-  rules already had a print block; this is its counterpart for the shell.
+  bar, the pager and the skip link, all on paper. The window stops being a
+  window — ground and shadow go, the title bar becomes a heading with a rule
+  under it, and what cannot be clicked with a pen is dropped.
 
-### Fixed
+### Fixed — accessibility
 
+- **Wide tables are readable by keyboard again.** Making the table its own scroll
+  container needed `display: block`, which drops the table role — a screen reader
+  stopped announcing rows and columns — and a scrollable region is unreachable by
+  keyboard without a `tabindex` the theme cannot add, because Hugo has no table
+  render hook. The cell floor is 5rem rather than 7rem, which makes a
+  seven-column table 560px in a 605px column: it fits, keeps its semantics, and
+  never scrolls. Headers wrap to three lines instead of two. That is the trade.
+- **Prose links were distinguished by colour alone**, a WCAG 1.4.1 (Level A)
+  failure. The exception for colour-only links needs 3:1 against surrounding
+  text; measured, it was 2.53:1. Links in prose are now permanently underlined —
+  which is also what Mac OS X did — and hover darkens the ink instead of adding
+  the underline. Heading anchors are excluded: a `#` is not a link *in text*.
+- **Alert blocks are groups, not regions.** A `<section>` with an accessible name
+  is a landmark, so six alerts put six identically-named entries in the landmark
+  list. `role="group"` keeps the name and stops polluting the outline.
+- **The selected tab's label was 4.16:1** against the lightest stop of its own
+  gradient, where a 13px bold label needs 4.5. The stop moves from `#4a7fbb` to
+  `#4377b2`, same hue at lower lightness, 4.65:1. This is the one place the theme
+  deliberately departs from a sampled Aqua colour: it is a text background first
+  and a material second.
+- **One Chroma token was 4.41:1**, a hair under 4.5, on the code block's sunken
+  well. The `--gd-` colours were measured; this palette never was. `.nc` is now
+  `#3c6970`.
+
+### Fixed — a site with no title
+
+`hugo new site` writes a config with no `title`, so this is the first state of
+every install rather than an edge case. It produced four empty things and then
+five more:
+
+- an empty `<title>`, which is a WCAG failure and not a cosmetic one — the
+  browser falls back to the URL and tabs become indistinguishable;
+- an empty `<h1>` in the home window, announced as a heading containing nothing,
+  with an `aria-labelledby` pointing at nothing;
+- a brand link with no accessible name — a tab stop that reads as silence;
+- a footer saying `© 2026` with a trailing space;
+- `og:site_name` as `content=""`, the RSS alternate link's `title=""`, and
+  JSON-LD carrying `"author": {"@type": "Organization", "name": ""}` and the same
+  for `publisher`. That last one is invalid structured data, so an untitled site
+  was shipping broken markup on every page.
+
+The four were fixed one at a time, which missed the five; every read of
+`site.Title` now goes through `_partials/site-name.html`, which resolves the name
+once — site title, else host, else a translated "Home". Two call sites still read
+it directly and should: the brand link and the footer, where the right answer to
+"no name" is to print nothing rather than invent one.
+
+- **Breadcrumbs open with "Home"** rather than the site's own name. A titled site
+  gained nothing from repeating its title at the top of every article, and an
+  untitled one got an unnamed link as its first crumb.
 - **The first window kept its shadow when printed.** The print rule named
   `.gd-window`, but the foreground window is styled through
-  `.gd-wrap > .gd-window:first-child`, which outranks it — so the shadow survived
-  exactly on the most prominent window. Found by measuring the computed style
-  under emulated print media, not by reading the rule.
+  `.gd-wrap > .gd-window:first-child`, which outranks it. Found by measuring the
+  computed style under emulated print media, not by reading the rule.
 
 ### Documented
 
-- **Where to put images, and why it matters.** A picture in a page bundle or
-  `assets/` is measurable, so the render hook can emit `width`/`height` and the
-  browser reserves the space. A picture in `static/` is not, so the text below it
-  jumps when the image lands. Measured on a page with eight images: layout shift
-  0.3555 from `static/`, 0 from `assets/`.
-- **Wide tables are readable by keyboard again.** Making the table itself the
-  scroll container needed `display: block`, which drops the table role — so a
-  screen reader stopped announcing rows and columns — and a scrollable region is
-  unreachable by keyboard without a `tabindex` the theme cannot add, because Hugo
-  has no table render hook. The cell floor is now 5rem instead of 7rem, which
-  makes a seven-column table 560px in a 605px column: it fits, keeps its
-  semantics, and never scrolls. Headers wrap to three lines rather than two. That
-  is the trade.
-- **Alert blocks are groups, not regions.** A `<section>` with an accessible name
-  is a landmark, so a page with six alerts put six identically-named entries in
-  the landmark list. `role="group"` keeps the name and the discoverability and
-  stops polluting the outline.
-- **One Chroma token was 4.41:1**, a hair under 4.5, on the code block's sunken
-  well. `--gd-` colours were measured; this palette was not. `.nc` is now
-  `#3c6970`, the same hue and saturation at a slightly darker lightness.
+- **Where to put images.** A picture in a page bundle or `assets/` is measurable,
+  so the render hook emits `width`/`height` and the browser reserves the space. A
+  picture in `static/` is not, so the text below it jumps when the image lands.
+  Measured on a page with eight images: layout shift 0.3555 from `static/`, 0
+  from `assets/`.
 
 ### Verified
 
-Automated accessibility audit (axe-core, WCAG 2.1 AA + best practice) across all
-35 built pages: **zero violations on every real page**. The eight pages that still
-report issues are Hugo's own `page/1/` redirect stubs — 257 bytes of
-`<meta http-equiv="refresh">` with no theme markup, where a missing `<main>` is
-Hugo's behaviour rather than the theme's.
-- **Prose links were distinguished by colour alone**, which is a WCAG 1.4.1
-  (Level A) failure rather than a matter of taste. The exception for colour-only
-  links needs a 3:1 difference from surrounding text; measured, it was 2.53:1.
-  Links in prose are now permanently underlined — which is also what Mac OS X
-  did — and the hover state darkens the ink instead of adding the underline.
-  Heading anchors are excluded: a `#` is not a link *in text*.
-- **The selected tab's label was 4.16:1 against the lightest stop of its own
-  gradient.** A 13px bold label needs 4.5. The top stop moves from `#4a7fbb` to
-  `#4377b2`, the same hue at a lower lightness, 4.65:1. This is the one place the
-  theme deliberately departs from a sampled Aqua colour: it is a text background
-  first and a material second.
-
-### Fixed
-
-- **A site with no title rendered four empty things.** `hugo new site` writes a
-  config with no `title`, so this is the first state of every new install rather
-  than an edge case, and it produced: an empty `<title>` (a WCAG failure — the
-  browser falls back to the URL and tabs become indistinguishable), an empty
-  `<h1>` in the home window (announced as a heading containing nothing, with an
-  `aria-labelledby` pointing at nothing), a brand link with no accessible name
-  (a tab stop that reads as silence), and a footer saying `© 2026` with a
-  trailing space. Each now falls back sensibly — the host for the title and the
-  home heading, nothing at all for the brand, and the year alone for the footer.
-- **Breadcrumbs open with "Home" rather than the site's own name.** A titled site
-  gained nothing from repeating its title at the top of every article, and an
-  untitled one got an unnamed link as its first crumb. New `home` key in all
-  three languages.
-
-
-### Fixed (continued)
-
-The untitled-site bugs above were fixed one at a time, which missed five of them.
-Every read of `site.Title` now goes through `_partials/site-name.html`, which
-resolves the name once — the site title, else the host, else a translated
-"Home". The five that were still producing empty strings:
-
-- `og:site_name` rendered as `content=""`.
-- The RSS `<link rel="alternate">` had `title=""`.
-- JSON-LD carried `"author": {"@type": "Organization", "name": ""}` and the same
-  for `publisher` — an Organization without a name is invalid structured data,
-  so an untitled site was publishing broken markup on every page.
-- Home page `WebSite` JSON-LD had an empty `name`.
-
-Two call sites still read `site.Title` directly and should: the brand link and
-the footer, where the right answer to "no name" is to print nothing rather than
-to invent one.
-
-### Verified
-
-Chinese typography, which had never been rendered: a paragraph measures 605px and
-fits **37 Chinese characters per line**, inside the 35–45 a Chinese reader expects,
-at a line-height ratio of 1.63. Full-width punctuation and 「引号」/《书名号》 render
-correctly with no half-width gaps. The `68ch` measure happens to land in the right
-place for CJK, which is luck rather than design — but it is the right place.
+- **Accessibility.** axe-core (WCAG 2.1 AA + best practice) across all built
+  pages: zero violations on every real page. The eight that still report are
+  Hugo's own `page/1/` redirect stubs — 257 bytes of meta refresh with no theme
+  markup, where a missing `<main>` is Hugo's behaviour, not the theme's.
+- **Performance.** Largest contentful paint 40–96ms and three or four requests
+  per page. No horizontal overflow at 390px, and the wide table scrolls on a
+  phone.
+- **Chinese typography**, which had never been rendered: a paragraph measures
+  605px and fits **37 Chinese characters per line**, inside the 35–45 a Chinese
+  reader expects, at a line-height ratio of 1.63. Full-width punctuation and
+  「引号」/《书名号》 render with no half-width gaps. The `68ch` measure lands in the
+  right place for CJK by luck rather than design — but it is the right place.
