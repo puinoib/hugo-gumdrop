@@ -202,11 +202,9 @@
    a spreadsheet. The block scrolls sideways if a row cannot fit, so a wide
    table never widens the window it sits in. */
 .gd-prose table {
-  display: block;
   width: 100%;
   max-width: 100%;
   margin: 26px 0;
-  overflow-x: auto;
   border-collapse: collapse;
 }
 
@@ -745,39 +743,19 @@
 .gd-alert__body > :first-child > :first-child { margin-top: 0 }
 .gd-alert__body > :last-child > :last-child { margin-bottom: 0 }
 
-/* --- 15. A wide table, actually scrolling -------------------------------- */
+/* --- 15. A wide table, keeping its manners ------------------------------ */
 
-/* Section 6 gave the table `overflow-x: auto` and said the block would scroll
-   if a row could not fit. It could not, and that is measured rather than
-   assumed: with seven columns the block is 605px wide and the table body is
-   also 605px, because a table laid out with `width: auto` inside a block of
-   definite width is sized to fit that width and wraps its cells to get there.
-   A row of 61px headers three lines tall is the result. There is nothing to
-   scroll, because nothing is allowed to be wider than the box.
-
-   The lever that turns wrapping into scrolling is a floor on the cells. Raise
-   a column's minimum above the width the table is willing to squeeze it to and
-   the table's own min-content width exceeds the box, at which point the block
-   scrolls — sideways, inside the column, which is where a wide table belongs.
-
-   7rem of column is a floor that fits "octagon", "caution" and "Graphite"
-   inside a cell's own padding, so a header wraps to two lines at worst. Seven
-   such columns measure 784px against a 605px measure: the table scrolls about
-   a third of itself and keeps five and a half columns in view, where before it
-   kept all seven and broke every one of them into three-line headers over
-   four-line cells. A fifth column never reaches the floor, so a five-column
-   table still fills the column exactly as section 6 intended.
-
-   `rem` and not `ch`, because a cell is two sizes at once — a 12px header over
-   a 16px body — and a ch-based floor would resolve against whichever element it
-   was written on and then mean two different things inside the same row. */
-.gd-prose :is(th, td) { min-inline-size: 7rem }
-
-/* A horizontal scroll container at the end of its travel passes the gesture on
-   to the page, and on macOS that gesture is history navigation: a reader who
-   flicks a wide table one column too far leaves the article. Containing the
-   overscroll keeps a table from doubling as a back button. */
-.gd-prose table { overscroll-behavior-x: contain }
+/* 5rem, and the number is a compromise with a reason. At 7rem a seven-column
+   table measured 784px in a 605px column, which needed a horizontal scroller —
+   and a scroller brings two costs that do not show up in a screenshot: the
+   region is unreachable by keyboard unless something gives it a tabindex the
+   theme cannot add (Hugo has no table render hook), and `display: block` on the
+   table drops the table role, so a screen reader stops announcing rows and
+   columns. At 5rem the same table measures 560px and simply fits, so it keeps
+   its semantics, keeps its cells reachable, and never needs to scroll. The
+   headers wrap more. That is the trade: a slightly taller header against a
+   table that everyone can read. */
+.gd-prose :is(th, td) { min-inline-size: 5rem }
 
 /* --- 16. Footnote affordances ------------------------------------------- */
 

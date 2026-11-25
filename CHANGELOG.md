@@ -101,3 +101,26 @@ Nothing yet.
   browser reserves the space. A picture in `static/` is not, so the text below it
   jumps when the image lands. Measured on a page with eight images: layout shift
   0.3555 from `static/`, 0 from `assets/`.
+- **Wide tables are readable by keyboard again.** Making the table itself the
+  scroll container needed `display: block`, which drops the table role — so a
+  screen reader stopped announcing rows and columns — and a scrollable region is
+  unreachable by keyboard without a `tabindex` the theme cannot add, because Hugo
+  has no table render hook. The cell floor is now 5rem instead of 7rem, which
+  makes a seven-column table 560px in a 605px column: it fits, keeps its
+  semantics, and never scrolls. Headers wrap to three lines rather than two. That
+  is the trade.
+- **Alert blocks are groups, not regions.** A `<section>` with an accessible name
+  is a landmark, so a page with six alerts put six identically-named entries in
+  the landmark list. `role="group"` keeps the name and the discoverability and
+  stops polluting the outline.
+- **One Chroma token was 4.41:1**, a hair under 4.5, on the code block's sunken
+  well. `--gd-` colours were measured; this palette was not. `.nc` is now
+  `#3c6970`, the same hue and saturation at a slightly darker lightness.
+
+### Verified
+
+Automated accessibility audit (axe-core, WCAG 2.1 AA + best practice) across all
+35 built pages: **zero violations on every real page**. The eight pages that still
+report issues are Hugo's own `page/1/` redirect stubs — 257 bytes of
+`<meta http-equiv="refresh">` with no theme markup, where a missing `<main>` is
+Hugo's behaviour rather than the theme's.

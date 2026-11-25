@@ -84,14 +84,19 @@
        alert role would fire a false alarm on a block the reader has not
        reached yet.
 
-       role="note" would be quieter but it is not a landmark and its name is
-       rarely spoken, which would leave the level word on screen and silent in
-       the outline. A <section> with an accessible name is a region: it is
-       announced once, quietly, as "Caution, region", and a reader moving by
-       landmark can jump from one alert to the next in a long article. That is
-       the whole feature, and it is why the heading below always exists even
-       when the author did not write one. */ -}}
-<section class="gd-alert gd-alert--{{ $level }}" aria-labelledby="{{ $id }}">
+       A <section> with an accessible name becomes a region, and an earlier
+       draft used that so a reader could jump from alert to alert along a long
+       article. An automated audit found the cost: several alerts on one page
+       are several regions, most of them named "Note", and a landmark list full
+       of identical names is a list that cannot be navigated — the reader has to
+       visit them one by one to find out which is which.
+
+       So this is a named group rather than a region. It keeps everything that
+       mattered — the level is announced as part of the block's name, the block
+       stays discoverable, the heading is always present even when the author
+       wrote no title — and it stops adding six "Caution"s to the outline of a
+       page that has one article in it. */ -}}
+<div class="gd-alert gd-alert--{{ $level }}" role="group" aria-labelledby="{{ $id }}">
   {{- /* Empty on purpose: the silhouette is drawn by the stylesheet and the
          glyph inside it is two pseudo-elements. No image file, no request, and
          nothing for a screen reader to read twice — the level is already a
@@ -103,4 +108,4 @@
     {{ $page.RenderString (dict "display" "block") . }}
   </div>
   {{- end }}
-</section>
+</div>
