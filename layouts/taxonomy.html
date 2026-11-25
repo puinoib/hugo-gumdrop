@@ -10,11 +10,14 @@
 
   {{- with $terms }}
   {{/* Counts lead the row where a post row leads with its date: the number is
-       the only thing that differs between terms. */}}
+       the only thing that differs between terms. The number is passed to i18n
+       separately from the word, so a language that puts the counter after the
+       noun, or counts with a classifier, still gets its own order — the count
+       itself is data and never translated. */}}
   <div class="gd-rows">
     {{- range . }}
     <a class="gd-row" href="{{ .Page.RelPermalink }}">
-      <span class="gd-meta">{{ .Count }} {{ if eq .Count 1 }}post{{ else }}posts{{ end }}</span>
+      <span class="gd-meta">{{ .Count }} {{ i18n "posts" .Count }}</span>
       <span>{{ .Page.Title }}</span>
     </a>
     {{- end }}
@@ -22,7 +25,7 @@
   {{- end }}
 
   {{- if and (not $terms) (not .Content) }}
-  <p class="gd-notice">No terms have been used yet.</p>
+  <p class="gd-notice">{{ i18n "no_terms" }}</p>
   {{- end }}
 
 {{ partial "window-close.html" $window }}

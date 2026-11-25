@@ -1,16 +1,28 @@
 name = "Gumdrop"
 license = "MIT"
 licenselink = "https://github.com/puinoib/hugo-gumdrop/blob/main/LICENSE"
-description = "A Hugo blog theme paying tribute to the early-2000s Mac OS X Aqua interface: pinstripes, gel buttons, gumdrop traffic lights, zero JavaScript, zero webfonts."
+# The description used to promise pinstripes on the page ground, which this theme
+# deliberately does not do — README argues at length that Aqua put the stripes on
+# title bars, not behind text. A directory card that contradicts the product is
+# the first thing a visitor reads, so it says what the theme actually is.
+description = "A Hugo blog theme in the early-2000s Mac OS X Aqua idiom: one window per article, glass title bars, gel buttons, gumdrop traffic lights. Zero JavaScript, zero webfonts, two appearances."
 homepage = "https://github.com/puinoib/hugo-gumdrop"
+# Required for the theme directory and still unset: the demo has to be deployed
+# somewhere before this can be filled in. Left empty rather than pointed at a URL
+# that 404s.
 demosite = ""
-tags = ["blog", "retro", "aqua", "macos", "skeuomorphic", "light", "minimal", "responsive", "no-js"]
+tags = ["blog", "retro", "aqua", "macos", "skeuomorphic", "light", "minimal", "responsive", "no-js", "multilingual", "i18n"]
 features = [
   "One window per article, one window per list",
-  "Aqua materials: pinstripe ground, glass title bars, gel buttons, gumdrop lights",
+  "Aqua materials: glass title bars, gel buttons, gumdrop lights, segmented tabs",
+  "Two appearances: Aqua and Graphite, with measured contrast in both",
   "Zero webfonts, zero JavaScript",
+  "Markdown render hooks: captioned figures, external-link marking, heading anchors",
+  "Fully localised chrome, with English, Simplified Chinese and Japanese included",
+  "Archive page as the answer to search, since there is no search box",
+  "Open Graph, JSON-LD, RSS, tags, pagination, table of contents, related reading",
   "Seven-step type scale with measured contrast",
-  "Tags, RSS, pagination, table of contents",
+  "extend_head and extend_footer hooks, so adding a script needs no fork",
 ]
 min_version = "0.158.0"
 

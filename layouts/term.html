@@ -14,7 +14,10 @@
   {{- end }}
 
   {{- if and (eq $paginator.TotalNumberOfElements 0) (not .Content) }}
-  <p class="gd-notice">Nothing is tagged this way yet.</p>
+  {{/* The term page's own empty state, worded differently from a section's:
+       here the tag exists and simply has nothing under it, which is a
+       statement about the term, not about the site. */}}
+  <p class="gd-notice">{{ i18n "nothing_tagged" }}</p>
   {{- end }}
 
   {{ partial "pagination.html" $ }}

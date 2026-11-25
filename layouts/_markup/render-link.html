@@ -1,0 +1,37 @@
+{{- /*
+  Markdown links, and the one thing this theme will not do quietly: leave the
+  site without saying so.
+
+  Detection is the header's rule and the footer's rule, unchanged: a host that
+  is not the site's host is somewhere else. Not a new rule, because two
+  spellings of "external" on one page would eventually disagree.
+
+  A mailto: and an in-page anchor have no host at all, so they stay internal
+  and get nothing. That is the correct outcome rather than a side effect: a
+  mail client opening is not a new tab, and an arrow next to a link to
+  #somewhere would promise one.
+
+  The external case gets three things. target and rel, because the reader did
+  not ask to lose this page. A glyph, because colour alone cannot carry a
+  distinction — it disappears in print, in forced-colours mode, and for anyone
+  who cannot see that hue. And a sentence behind the glyph, because a screen
+  reader should hear "opens in a new tab" in words and never hear "arrow". The
+  glyph itself is aria-hidden and drawn by the stylesheet; the words are real
+  text, hidden visually only.
+
+  Those words are an i18n key — external_link — with the English written in as
+  a fallback. A missing key returns an empty string and logs nothing, so
+  without the fallback this link would ship with no label on a site whose
+  translation file predates the template; the key belongs to the theme's
+  translation contract and lands there without another edit here.
+*/ -}}
+{{- $baseHost := "" -}}
+{{- with site.BaseURL }}{{ $baseHost = (urls.Parse .).Host }}{{ end -}}
+{{- $host := (urls.Parse .Destination).Host -}}
+{{- $external := and $host (ne $host $baseHost) -}}
+{{- $text := .Text -}}
+{{- if not $text }}{{ $text = .Destination }}{{ end -}}
+<a href="{{ .Destination | safeURL }}"{{ if $external }} class="gd-extlink" target="_blank" rel="noopener"{{ end }}{{ with .Title }} title="{{ . }}"{{ end }}>{{ $text }}{{ if $external }}<span class="gd-extlink-glyph" aria-hidden="true"></span><span class="gd-vh">{{ i18n "external_link" | default "Opens in a new tab" }}</span>{{ end }}</a>
+{{- /* The trailing newline above is load-bearing: a render hook's output sits
+       mid-sentence, and a hook written without it glues the next word of the
+       paragraph to the closing tag. */ -}}

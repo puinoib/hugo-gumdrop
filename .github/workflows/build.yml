@@ -1,0 +1,115 @@
+name: Build
+
+# Two questions, and neither is "does it look right".
+#
+# The first: does the theme still build against the oldest Hugo it claims to
+# support? A theme is a module with a version range, and a range nobody tested
+# the bottom of is a guess. The floor is read from theme.toml rather than typed
+# again here, because two copies of a version number are two chances to disagree.
+#
+# The second: does it build against a site that configured nothing? The example
+# site is the theme at its best; an empty site is the theme at its loneliest, and
+# that is the one every new user actually meets.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read the supported Hugo floor
+        id: floor
+        run: |
+          version=$(sed -n 's/^min_version *= *"\(.*\)"/\1/p' theme.toml)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "theme.toml declares $version"
+
+      - name: Build the example site on the floor version
+        uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: ${{ steps.floor.outputs.version }}
+
+      # --panicOnWarning turns "it built with warnings" into a failure. Hugo's
+      # deprecations are warnings first and removals later, so a build that
+      # tolerates them is a theme that finds out at the worst possible moment.
+      - name: Build example site
+        run: |
+          cd exampleSite
+          hugo --panicOnWarning --logLevel warn --printPathWarnings
+
+      - name: Build the example site on the newest Hugo
+        uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: latest
+
+      # The floor passing and the ceiling failing is the ordinary shape of a
+      # theme going stale: nothing was removed, but something new started warning.
+      - name: Build example site (latest)
+        run: |
+          cd exampleSite
+          hugo --panicOnWarning --logLevel warn --printPathWarnings
+
+  bare-site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: theme
+
+      - uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: latest
+
+      # The theme is used from the parent directory rather than installed as a
+      # module, because the point is to test the files in this checkout and not
+      # whatever version the proxy would hand us.
+      - name: Build a site with no config and no content
+        run: |
+          hugo new site bare
+          mkdir -p bare/themes
+          cp -r theme bare/themes/gumdrop
+          cd bare
+          echo 'theme = "gumdrop"' >> hugo.toml
+          hugo --panicOnWarning --logLevel warn
+          # A home page with no rows and no intro must still say something. If
+          # this fails, the first thirty seconds of every install is a blank
+          # window.
+          grep -q 'gd-notice' public/index.html
+          echo "bare site renders an empty-state notice"
+
+  graphite:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: theme
+
+      - uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: latest
+
+      # Both appearances are a shipped feature, so both get built. The check is
+      # deliberately on the compiled bundle rather than the source: the minifier
+      # rewrites [data-appearance="graphite"] without its quotes, and a test that
+      # greps the source would pass while the shipped CSS lost the block.
+      - name: Build with appearance = graphite
+        run: |
+          hugo new site gr
+          mkdir -p gr/themes
+          cp -r theme gr/themes/gumdrop
+          cd gr
+          printf 'theme = "gumdrop"\n[params]\n  appearance = "graphite"\n' >> hugo.toml
+          hugo --panicOnWarning --logLevel warn
+          grep -q 'data-appearance="graphite"' public/index.html
+          css=$(find public/css -name '*.css')
+          grep -q '\[data-appearance=graphite\]' "$css"
+          echo "graphite builds and survives minification"

@@ -1,0 +1,39 @@
+{{- /*
+  Breadcrumbs — the address of the page, for a site that has more than one
+  section.
+
+  Context: the page to describe.
+
+  Nothing renders until the page sits at least two levels below home. A root
+  section such as /blog/ and a page filed straight under the root such as
+  /now/ are both one step away and get no trail: the header already says where
+  they are, and a breadcrumb that repeats the tab you arrived through is
+  furniture. Two levels is the first depth at which the trail carries
+  information the header cannot.
+
+  The trail is Hugo's own ancestor chain, reversed, so it can never disagree
+  with the URL. The last crumb is the page itself and it is not a link — a link
+  to where the reader already is is a dead end with a hover state. It carries
+  aria-current="page" instead.
+
+  Quiet on purpose. It borrows the meta type and the one markerless inline row
+  the sheet already has (gd-chips: no bullets, no indent, a 6px gap), and none
+  of that row's pill, because a second nearly identical flex rule would only be
+  somewhere for the two to drift apart. Slashes are plain text and hidden from
+  assistive tech: the ordered list already says "three steps", and hearing
+  "slash" three times says it worse.
+*/ -}}
+{{- $page := . -}}
+{{- $ancestors := $page.Ancestors -}}
+{{- /* Home is counted here — it is in the chain — so a page in /blog/ has one
+       ancestor and a post in /blog/ has two. One ancestor means one level. */ -}}
+{{- if gt (len $ancestors) 1 }}
+<nav class="gd-meta" aria-label="{{ i18n "breadcrumb" }}">
+  <ol class="gd-chips">
+    {{- range $ancestors.Reverse }}
+    <li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a><span aria-hidden="true"> /</span></li>
+    {{- end }}
+    <li><span aria-current="page">{{ $page.LinkTitle }}</span></li>
+  </ol>
+</nav>
+{{- end }}

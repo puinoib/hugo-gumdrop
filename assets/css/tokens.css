@@ -2,8 +2,9 @@
    Gumdrop — design tokens
    --------------------------------------------------------------------------
    The contract. Every other stylesheet reads from here and nothing else
-   defines a literal colour. What it feeds: pinstripes, gel buttons and gumdrop
-   window lights, with zero webfonts.
+   defines a literal colour. It is also the only file that knows there are two
+   appearances: Aqua is :root and needs no selector at all, and Graphite is a
+   single block at the bottom that overrides the accent group and nothing else.
 
    Prefix: --gd-*  (gumdrop). Never --aq-*; this is its own system.
    ========================================================================== */
@@ -28,7 +29,11 @@
   --gd-hairline: #cfd4da;
 
   /* --- Accent --------------------------------------------------------- */
-  /* Four branches, not one colour. Each carries a different contrast job. */
+  /* Four branches, not one colour. Each carries a different contrast job.
+     Every branch is a token because this group is the entirety of what the
+     Graphite appearance is permitted to touch — anything outside it that
+     changed between the two would make them two designs instead of one
+     interface in two metals. */
   --gd-accent: #2f7de0;         /* hue source; carries no body text */
   --gd-accent-fill: #1f66c8;    /* any fill under white text */
   --gd-accent-link: #175fb8;    /* body-size links */
@@ -36,6 +41,40 @@
   --gd-accent-hover: #0f4f96;
   --gd-accent-tint: #d9e9fb;    /* selected rows, hover wash */
   --gd-focus-ring: #2b7fd4;
+  /* The ring's diffusion halo is a shadow, but it is still the accent at 30%
+     and it still belongs to the palette: left a literal, a Graphite site would
+     wear a blue bloom around a grey ring, which is the one detail that gives
+     away a half-done appearance switch. */
+  --gd-focus-halo: rgba(43, 127, 212, .3);
+
+  /* --- Accent gradients ----------------------------------------------- */
+  /* Three surfaces fill with the accent and each keeps its own ladder, because
+     each has a different amount of white on it: the gel button puts an 11px
+     label on the dark half of a 26px pill, the glass strip carries 13px white
+     across full width, and a selected row carries a 16px title over 38rem. The
+     hue is shared; the lightness ramp cannot be, so the ramp is what the names
+     describe. Position, not brightness: `top` is where the sheen sits and the
+     contrast comments in chrome.css are all about which stop a glyph can land
+     on. */
+  --gd-accent-gel-top: #1f66c8;
+  --gd-accent-gel-mid: #1a5cb6;
+  --gd-accent-gel-bottom: #12457f;
+  /* Hover is its own three stops rather than a filter: a button that lightened
+     by filter would lift its label into the sheen band with it. Pressed needs
+     nothing new — it inverts the base ladder, so it borrows `bottom` and `mid`. */
+  --gd-accent-gel-hover-top: #2a71d2;
+  --gd-accent-gel-hover-mid: #1d62bd;
+  --gd-accent-gel-hover-bottom: #154a86;
+  /* One ladder serves both the panel header and the selected tab. It is the
+     same piece of material in both places, and Aqua only ever had the one. */
+  --gd-accent-glass-top: #4a7fbb;
+  --gd-accent-glass-mid: #2b5f9e;
+  --gd-accent-glass-bottom: #1d4a80;
+  /* The Finder selection. Lighter overall than the glass, because the row has
+     the largest white glyph area of anything in the theme. */
+  --gd-accent-row-top: #2b70cc;
+  --gd-accent-row-mid: #1f66c8;
+  --gd-accent-row-bottom: #1a5aa8;
 
   /* --- Geometry ------------------------------------------------------- */
   --gd-radius: 4px;
@@ -85,4 +124,69 @@
   --gd-t-micro: 11px;
   --gd-lh-micro: 14px;
   --gd-ls-micro: 0.4px;
+}
+
+/* ==========================================================================
+   Graphite — the same window in a different metal
+   --------------------------------------------------------------------------
+   Aqua shipped a second appearance and it was never a dark mode: the same
+   light pinstriped ground, the same gel bevels, the same traffic lights, with
+   the blue drawn out of the accents. That is exactly the shape of this block,
+   and the shape is the point. It overrides the accent group and stops there,
+   so a site that flips the attribute gets the window it already had at the
+   weight it already had — nothing brightens, nothing darkens, no surface moves.
+
+   The metal is slate, not grey. A pure neutral here would read as a theme that
+   failed to load its palette, so every stop keeps a cool cast at hue 211 and
+   about 0.06-0.13 of channel spread. For scale: the blue it replaces measures
+   0.66, and the neutral greys this file already owns sit at 0.04-0.06. So the
+   accents stay a deliberate colour choice while never reading as blue.
+
+   Contrast is measured, not eyeballed — the README says so, and an appearance
+   switch is precisely where a claim like that would quietly become false.
+   White on the gel ladder: 5.53 / 6.43 / 9.62, against Aqua's 5.54 / 6.46 /
+   9.62. White on hover: 4.78 / 5.95 / 8.91. White on the glass strip: 4.54 /
+   6.53 / 8.91, which actually clears the 4.5 line Aqua only clears from the
+   first fifth down. White on a selected row: 4.87 / 5.53 / 6.85, against
+   Aqua's 4.89 / 5.54 / 6.84. Body-size link on the window body: 5.87:1, the
+   same ratio Aqua's link carries, so the two appearances put the same weight
+   of ink on the page. Hover: 7.62. Large-text link: 3.86 against its 3.0
+   floor. Focus ring: 3.88 on the window body, 3.39 on the pinstriped ground.
+   The tint holds primary ink at 12.66, secondary at 6.84 and tertiary at 4.65,
+   so the highlighter mark and the notice both keep their text legal.
+
+   No specificity trick is needed and none is used: this block sits after
+   :root in the same stylesheet, an attribute selector (0,1,0) matches the same
+   element as :root (0,1,0), and the later declaration wins. There is
+   deliberately no [data-appearance="aqua"] rule to mirror this one — Aqua is
+   :root and a site that sets nothing gets exactly that.
+   ========================================================================== */
+
+[data-appearance="graphite"] {
+  /* The four branches keep their jobs, not just their slots: the fill is still
+     the colour that sits under white, the link is still the one that survives
+     a body-size glyph on light paper, the large link is still the one that is
+     only legal above 24px, and hover is still darker than link. */
+  --gd-accent: #6e7f92;         /* hue source; 3.86:1 on the window body */
+  --gd-accent-fill: #5c6a7a;    /* 5.53:1 under white */
+  --gd-accent-link: #556270;    /* 5.87:1 on #f7f8fa, 5.12:1 on the pinstripe */
+  --gd-accent-link-lg: #6e7f92; /* 3.86:1 on #f7f8fa */
+  --gd-accent-hover: #46515c;   /* 7.62:1 on #f7f8fa */
+  --gd-accent-tint: #dfe7ef;
+  --gd-focus-ring: #6d7f91;
+  --gd-focus-halo: rgba(109, 127, 145, .3);
+
+  /* Ladders in the same order as above: gel, gel hover, glass, row. */
+  --gd-accent-gel-top: #5c6a7a;
+  --gd-accent-gel-mid: #53606e;
+  --gd-accent-gel-bottom: #3c4650;
+  --gd-accent-gel-hover-top: #657485;
+  --gd-accent-gel-hover-mid: #586574;
+  --gd-accent-gel-hover-bottom: #404b55;
+  --gd-accent-glass-top: #677889;
+  --gd-accent-glass-mid: #525f6d;
+  --gd-accent-glass-bottom: #404b55;
+  --gd-accent-row-top: #637383;
+  --gd-accent-row-mid: #5c6a7a;
+  --gd-accent-row-bottom: #4f5c69;
 }

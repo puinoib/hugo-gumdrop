@@ -1,9 +1,15 @@
 {{ define "main" }}
-{{- $window := dict "title" "Page not found" "tag" "h1" -}}
+{{/* Every word on this page is a translation key, including the window title:
+     the 404 is the first page of an unfamiliar site some people ever see, and a
+     Chinese reader who lands on it should not be handed an English sentence in
+     the middle of an otherwise Chinese page. The window title is resolved
+     before the dict because window-open.html only ever receives a finished
+     string. */}}
+{{- $window := dict "title" (i18n "not_found") "tag" "h1" -}}
 {{ partial "window-open.html" $window }}
 
-  <p class="gd-notice">This page is gone. It may have moved, been renamed, or never existed at this address.</p>
-  {{ partial "gel-button.html" (dict "label" "Back to home" "href" site.Home.RelPermalink "variant" "primary") }}
+  <p class="gd-notice">{{ i18n "not_found_body" }}</p>
+  {{ partial "gel-button.html" (dict "label" (i18n "back_home") "href" site.Home.RelPermalink "variant" "primary") }}
 
 {{ partial "window-close.html" $window }}
 {{ end }}

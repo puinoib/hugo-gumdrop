@@ -1,0 +1,17 @@
+{{- /*
+  Your hook into the end of <head>. Ships empty on purpose.
+
+  A theme that says no to JavaScript has an obligation to say where the script
+  goes. This is that place: override this file in your own site, at
+  layouts/_partials/extend_head.html, and whatever you put in it lands inside
+  <head> on every page. Analytics, a font, a verification tag, a progressive
+  enhancement — none of it needs to touch a template of ours, and none of it can
+  break the next update.
+
+  Overriding beats forking here because Hugo resolves the site's partial before
+  the theme's. That is the whole mechanism; there is no configuration key to
+  learn, and nothing to keep in sync when this theme changes.
+
+  Called with the current page, so a hook can decide per-page. Not cached: a
+  hook that varies by page must not be handed last page's output.
+*/ -}}

@@ -22,7 +22,10 @@
   {{- end }}
 
   {{- if and (eq $paginator.TotalNumberOfElements 0) (not .Content) }}
-  <p class="gd-notice">Nothing has been posted here yet.</p>
+  {{/* A section with no pages and no prose is a corner of the site, not an
+       error: the notice has to stay calm in every language, which is why the
+       sentence lives in i18n and not here. */}}
+  <p class="gd-notice">{{ i18n "nothing_posted" }}</p>
   {{- end }}
 
   {{ partial "pagination.html" $ }}

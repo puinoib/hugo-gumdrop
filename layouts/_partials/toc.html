@@ -3,7 +3,9 @@
      headings, so emptiness has to be measured on the fragments instead. */}}
 {{- if gt (len $page.Fragments.Identifiers) 1 }}
 <div class="gd-toc">
-  <h2 class="gd-panelhead">Contents</h2>
+  {{/* A heading, not a label: it is the visible title of a list of links, and a
+       reader scanning the page has to be able to find it in any language. */}}
+  <h2 class="gd-panelhead">{{ i18n "contents" }}</h2>
   {{ $page.TableOfContents }}
 </div>
 {{- end }}

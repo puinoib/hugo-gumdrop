@@ -1,0 +1,46 @@
+{{- /*
+  Markdown headings, and the fragment link a long article needs.
+
+  The id is Hugo's own anchor, not a second derivation of the heading text.
+  That is the whole point: the table of contents, the fragment links in a
+  shared URL and this self-link all have to be the same string, or a reader
+  clicks a contents entry and lands nowhere. A fallback computes the id only
+  when auto id generation has been turned off — no anchor at all beats two
+  spellings of it.
+
+  The heading level is preserved because the outline is content, not styling.
+  It is branched instead of interpolated for a reason that has bitten this
+  theme before: Go's html/template escapes a tag name built from a variable,
+  so "<h{{ .Level }}>" ships as visible text and the page loses its whole
+  outline in one line.
+
+  The self-link is a real anchor inside the tab order, for readers who
+  navigate by keyboard and cannot hover. It therefore appears on hover and on
+  :focus-visible — never on hover alone, which is a link that exists for
+  everyone except the people who need it. Its glyph is a hash mark and its
+  accessible name is the heading's own text, so it announces "Permalink to
+  The section you are in" rather than "number sign". The glyph is decoration;
+  the name is the information.
+
+  That name is an i18n key — permalink_to, taking the heading as its only
+  context — with the English written in as a fallback. A missing key returns an
+  empty string without a word of complaint, so the fallback is what keeps the
+  anchor from shipping with no accessible name at all on a site whose
+  translation file predates this template. The key belongs to the theme's
+  translation contract; when it lands in i18n/, this template needs no change.
+*/ -}}
+{{- $level := .Level -}}
+{{- $plain := .PlainText | strings.TrimSpace -}}
+{{- $id := .Anchor -}}
+{{- with .Attributes.id }}{{ $id = . }}{{ end -}}
+{{- if not $id }}{{ $id = $plain | anchorize }}{{ end -}}
+{{- $class := "" -}}
+{{- with .Attributes.class }}{{ $class = . }}{{ end -}}
+{{- $permalink := i18n "permalink_to" $plain | default (printf "Permalink to %s" $plain) }}
+{{- if eq $level 1 }}<h1{{ with $id }} id="{{ . }}"{{ end }}{{ with $class }} class="{{ . }}"{{ end }}>{{ .Text }}{{ with $id }}<a class="gd-anchor" href="#{{ . }}" aria-label="{{ $permalink }}">#</a>{{ end }}</h1>
+{{- else if eq $level 2 }}<h2{{ with $id }} id="{{ . }}"{{ end }}{{ with $class }} class="{{ . }}"{{ end }}>{{ .Text }}{{ with $id }}<a class="gd-anchor" href="#{{ . }}" aria-label="{{ $permalink }}">#</a>{{ end }}</h2>
+{{- else if eq $level 3 }}<h3{{ with $id }} id="{{ . }}"{{ end }}{{ with $class }} class="{{ . }}"{{ end }}>{{ .Text }}{{ with $id }}<a class="gd-anchor" href="#{{ . }}" aria-label="{{ $permalink }}">#</a>{{ end }}</h3>
+{{- else if eq $level 4 }}<h4{{ with $id }} id="{{ . }}"{{ end }}{{ with $class }} class="{{ . }}"{{ end }}>{{ .Text }}{{ with $id }}<a class="gd-anchor" href="#{{ . }}" aria-label="{{ $permalink }}">#</a>{{ end }}</h4>
+{{- else if eq $level 5 }}<h5{{ with $id }} id="{{ . }}"{{ end }}{{ with $class }} class="{{ . }}"{{ end }}>{{ .Text }}{{ with $id }}<a class="gd-anchor" href="#{{ . }}" aria-label="{{ $permalink }}">#</a>{{ end }}</h5>
+{{- else }}<h6{{ with $id }} id="{{ . }}"{{ end }}{{ with $class }} class="{{ . }}"{{ end }}>{{ .Text }}{{ with $id }}<a class="gd-anchor" href="#{{ . }}" aria-label="{{ $permalink }}">#</a>{{ end }}</h6>
+{{- end -}}

@@ -1,4 +1,15 @@
-resources/_gen/
+# Hugo's build cache and generated output. The leading slash anchors each
+# pattern to the repository root, which is why exampleSite/ repeats them: a
+# `resources/_gen/` from a build inside the demo site lands one level down and
+# would otherwise be committed. A generated image carries a content hash in its
+# name, so two machines that build the same source produce different filenames
+# and a permanent merge conflict over a file nobody wrote.
+/resources/_gen/
+/public/
+/exampleSite/resources/_gen/
+/exampleSite/public/
+
 .hugo_build.lock
-public/
+**/.hugo_build.lock
+
 .DS_Store

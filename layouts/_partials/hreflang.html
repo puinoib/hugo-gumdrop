@@ -1,0 +1,37 @@
+{{- /*
+  hreflang: tells a search engine that these URLs are the same page in different
+  languages rather than near-duplicates competing with each other.
+
+  Nothing here goes through i18n. This is not copy a translator should be able
+  to change — hreflang values are language tags, and the x-default token is
+  spelled the same way in every locale. Putting them in the translation
+  catalogue would invite somebody to localise a protocol.
+
+  The whole block is gated on the site actually having more than one language.
+  On a single-language site these links would all point at the page itself,
+  which is noise the crawler has to read and discard on every request.
+  hugo.IsMultilingual answers exactly that question; counting site.Languages
+  worked until 0.156 deprecated it, and hugo.Sites replaced site.Sites for
+  finding the default one.
+
+  x-default points at the default content language version, not at the current
+  one: it is the URL for a visitor whose language nobody matched, so it must not
+  move depending on which translation was being rendered.
+*/ -}}
+{{- $page := . -}}
+{{- if hugo.IsMultilingual -}}
+  {{- $defaultLang := "" -}}
+  {{- with hugo.Sites.Default }}{{ $defaultLang = .Language.Lang }}{{ end -}}
+  {{- $translations := $page.AllTranslations -}}
+  {{/* Locale first, Lang as the fallback: Locale is the fuller tag (en-US rather
+       than en) and hreflang wants the hyphenated form it already uses.
+       LanguageCode is deprecated as of 0.158 and would warn on every build. */}}
+  {{- range $translations }}
+  <link rel="alternate" hreflang="{{ replace (.Language.Locale | default .Language.Lang) "_" "-" }}" href="{{ .Permalink }}">
+  {{- end }}
+  {{- range $translations }}
+    {{- if eq .Language.Lang $defaultLang }}
+  <link rel="alternate" hreflang="x-default" href="{{ .Permalink }}">
+    {{- end }}
+  {{- end }}
+{{- end -}}

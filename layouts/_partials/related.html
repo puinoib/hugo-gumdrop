@@ -1,0 +1,40 @@
+{{- /*
+  Related reading — the list that keeps a reader on the site instead of handing
+  them to the back button.
+
+  Context — a dict:
+    "page"   the page to find neighbours for
+
+  Hugo owns the matching. site.RegularPages.Related applies the site's related
+  config — the site owner names which metadata counts and how much, the template
+  does not guess — and returns pages ordered by how much they actually agree,
+  newest first on a tie.
+
+  Three at most. The fourth entry stops being a suggestion and becomes a second
+  list, and the reader has already been given the post's own tags as a way to
+  keep browsing.
+
+  Empty means absent. A post with no tags shares nothing with anything, and an
+  empty window titled "Related reading" would promise content that is not
+  there; readers learn to distrust a heading that sometimes leads nowhere.
+
+  A related list is still a list, so it is one window, and it stands beside the
+  article rather than inside it. The dict is built once and handed to both open
+  and close, so the body flag cannot disagree between them and leave an
+  unclosed section behind.
+
+  The window id is spelled out rather than derived from its title: the title is
+  a translation key, and a translated title would move the anchor every time the
+  site changed language.
+*/ -}}
+{{- $page := .page -}}
+{{- $related := slice -}}
+{{- with $page -}}{{ $related = first 3 (site.RegularPages.Related .) }}{{ end -}}
+{{- with $related }}
+  {{- $window := dict "title" (i18n "related") "tag" "h2" "id" "related" -}}
+  {{ partial "window-open.html" $window }}
+  <div class="gd-rows">
+    {{- range . }}{{ partial "post-row.html" (dict "page" .) }}{{ end }}
+  </div>
+  {{ partial "window-close.html" $window }}
+{{- end }}

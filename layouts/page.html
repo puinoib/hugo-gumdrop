@@ -6,16 +6,30 @@
 {{- $window := dict "title" .Title "tag" "h1" "count" $date "id" "article" "class" "gd-article" -}}
 {{ partial "window-open.html" $window }}
 
+  {{/* The trail sits inside the window because the window is the document: a
+       path bar floating above every article would be a second layer of chrome,
+       and this theme has one. It is also the only "where am I" a reader gets on
+       a site whose primary navigation is four tabs wide.
+
+       Placed before the dateline so the meta block reads top to bottom — path,
+       then date and reading time — and closed by the dateline's own rule rather
+       than by a second hairline of its own. */}}
+  {{ partial "breadcrumbs.html" . }}
+
   {{/* The dateline carries the date and the reading time only. Terms appear
        once, as chips after the prose; printing them here as well would say the
-       same thing twice inside a single window. */}}
+       same thing twice inside a single window.
+
+       The minutes are a translation key with a count, not a number glued to the
+       string "min": the unit is not English in most of the world, and "4 分" is
+       not a thing a template can assemble from a numeral and a suffix. */}}
   {{- if or $date .ReadingTime }}
   <p class="gd-meta gd-meta--article">
     {{- with $date }}
     <time datetime="{{ . }}">{{ . }}</time>
     {{- end }}
     {{- if and $date .ReadingTime }} · {{ end }}
-    {{- if .ReadingTime }}{{ .ReadingTime }} min{{ end }}
+    {{- if .ReadingTime }}{{ i18n "reading_time" (dict "Count" .ReadingTime) }}{{ end }}
   </p>
   {{- end }}
 
@@ -32,20 +46,24 @@
   {{/* Next is the newer post and Prev the older one, so the labels follow
        freshness rather than the field names. Both are section-scoped: a
        standalone page such as /now/ sits in the root section and must not be
-       handed the blog's previous post as its "Older" link. */}}
+       handed the blog's previous post as its "Older" link.
+
+       The labels are keys because "Older" and "Newer" are the two words a
+       reader scans to decide whether to keep reading; a half-translated pager
+       is the first place a non-English site looks unfinished. */}}
   {{- $older := .PrevInSection -}}
   {{- $newer := .NextInSection -}}
   {{- if or $older $newer }}
-  <nav class="gd-pagination" aria-label="Post navigation">
+  <nav class="gd-pagination" aria-label="{{ i18n "nav_post" }}">
     {{- with $older }}
     <a href="{{ .RelPermalink }}" rel="prev">
-      <span class="gd-meta">Older</span>
+      <span class="gd-meta">{{ i18n "older" }}</span>
       <span>{{ .Title }}</span>
     </a>
     {{- end }}
     {{- with $newer }}
     <a href="{{ .RelPermalink }}" rel="next">
-      <span class="gd-meta">Newer</span>
+      <span class="gd-meta">{{ i18n "newer" }}</span>
       <span>{{ .Title }}</span>
     </a>
     {{- end }}
@@ -53,4 +71,10 @@
   {{- end }}
 
 {{ partial "window-close.html" $window }}
+
+{{/* Related reading is its own window, after the article closes, because a
+     list is always a window. Nesting it inside the article would put two
+     documents in one frame and make the recommendations look like part of the
+     piece. */}}
+{{ partial "related.html" (dict "page" .) }}
 {{ end }}

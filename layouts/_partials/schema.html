@@ -1,0 +1,155 @@
+{{- /*
+  Structured data: what the page is, said in the one vocabulary a crawler reads
+  without having to guess from the markup.
+
+  Context — a dict:
+    "page"         the page being rendered
+    "description"  the summary head.html already settled on
+
+  Escaping is the load-bearing part. JSON-LD lives inside a script element, so
+  one literal </script> in a headline closes the element early and whatever
+  follows becomes markup on the page. jsonify escapes <, > and & to \u003c,
+  \u003e and \u0026 before the payload goes anywhere near the tag, which makes
+  that impossible for anything that came out of content; safeJS then keeps
+  html/template from escaping the JSON itself, since a key wrapped in &#34;
+  would be valid HTML and invalid JSON.
+
+  Three kinds of page, three kinds of statement. Home is the site. A regular
+  page is a BlogPosting, which is a subtype of Article, so the only thing the
+  choice costs is being more specific. Everything else — sections, taxonomies,
+  terms — is a CollectionPage, because those pages are lists and describing a
+  list as an article is how a tag page ends up in a knowledge panel.
+
+  The author falls back to the site title as an Organization rather than as an
+  invented person: a blog with no author configured is written by the site, and
+  claiming a Person that does not exist is a worse answer than a dull one.
+*/ -}}
+{{- $page := .page -}}
+{{- $description := .description | default "" -}}
+{{- $title := $page.Title | default site.Title -}}
+{{- $url := $page.Permalink -}}
+{{/* Locale carries the full tag (en-US) and falls back to the bare language
+     code, which is what a site that configured no locale actually speaks. */}}
+{{- $lang := $page.Language.Locale | default $page.Language.Lang -}}
+
+{{/* The same candidate order as opengraph.html, deliberately without its crop:
+     a social card is a 1200x630 tile, while the image in structured data is
+     the one the page actually publishes. Handing Google the crop would tell it
+     every post's real image is a thumbnail. If the order changes there, it
+     changes here. */}}
+{{- $image := "" -}}
+{{- $candidates := slice -}}
+{{- with $page.Params.cover -}}
+  {{- if reflect.IsMap . -}}
+    {{- with .image }}{{ $candidates = $candidates | append (printf "%v" .) }}{{ end -}}
+  {{- else -}}
+    {{- $candidates = $candidates | append (printf "%v" .) -}}
+  {{- end -}}
+{{- end -}}
+{{- with $page.Params.images -}}
+  {{- if reflect.IsSlice . -}}
+    {{- range . }}{{ $candidates = $candidates | append (printf "%v" .) }}{{ end -}}
+  {{- else -}}
+    {{- $candidates = $candidates | append (printf "%v" .) -}}
+  {{- end -}}
+{{- end -}}
+{{- with site.Params.images -}}
+  {{- if reflect.IsSlice . -}}
+    {{- range . }}{{ $candidates = $candidates | append (printf "%v" .) }}{{ end -}}
+  {{- else -}}
+    {{- $candidates = $candidates | append (printf "%v" .) -}}
+  {{- end -}}
+{{- end -}}
+{{- with site.Params.defaultOgImage -}}
+  {{- $candidates = $candidates | append (printf "%v" .) -}}
+{{- end -}}
+{{- range $candidates -}}
+  {{- if not $image -}}
+    {{- $candidate := printf "%v" . -}}
+    {{- with $page.Resources.GetMatch $candidate -}}
+      {{- if eq .ResourceType "image" }}{{ $image = .Permalink }}{{ end -}}
+    {{- else -}}
+      {{- $image = $candidate | absURL -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $authorName := "" -}}
+{{- $authorType := "Person" -}}
+{{- with $page.Params.author -}}
+  {{- if reflect.IsMap . -}}
+    {{- with .name }}{{ $authorName = printf "%v" . }}{{ end -}}
+  {{- else -}}
+    {{- $authorName = printf "%v" . -}}
+  {{- end -}}
+{{- end -}}
+{{- if not $authorName -}}
+  {{- with site.Params.author -}}
+    {{- if reflect.IsMap . -}}
+      {{- with .name }}{{ $authorName = printf "%v" . }}{{ end -}}
+    {{- else -}}
+      {{- $authorName = printf "%v" . -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- if not $authorName -}}
+  {{- $authorName = site.Title -}}
+  {{- $authorType = "Organization" -}}
+{{- end -}}
+
+{{- $schema := dict "@context" "https://schema.org" -}}
+
+{{- if $page.IsHome -}}
+  {{- $schema = merge $schema (dict
+    "@type" "WebSite"
+    "name" site.Title
+    "url" $url
+    "inLanguage" $lang
+  ) -}}
+  {{- with $description }}{{ $schema = merge $schema (dict "description" .) }}{{ end -}}
+  {{/* A SearchAction points a crawler at a URL template that must already work.
+       Gumdrop has no search on purpose, so the only honest source is a target
+       the site owner hands in; inventing /?q={search_term_string} would promise
+       Google a page that returns a 404. */}}
+  {{- with site.Params.searchURL -}}
+    {{- $schema = merge $schema (dict "potentialAction" (dict
+      "@type" "SearchAction"
+      "target" (dict "@type" "EntryPoint" "urlTemplate" .)
+      "query-input" "required name=search_term_string"
+    )) -}}
+  {{- end -}}
+{{- else if $page.IsPage -}}
+  {{- $schema = merge $schema (dict
+    "@type" "BlogPosting"
+    "headline" $title
+    "url" $url
+    "mainEntityOfPage" (dict "@type" "WebPage" "@id" $url)
+    "author" (dict "@type" $authorType "name" $authorName)
+    "publisher" (dict "@type" "Organization" "name" site.Title "url" site.Home.Permalink)
+    "inLanguage" $lang
+  ) -}}
+  {{- with $description }}{{ $schema = merge $schema (dict "description" .) }}{{ end -}}
+  {{- with $image }}{{ $schema = merge $schema (dict "image" .) }}{{ end -}}
+  {{/* A zero date is not a date. Formatting one publishes the year 0001, which
+       a crawler will believe. */}}
+  {{- if not $page.Date.IsZero -}}
+    {{- $schema = merge $schema (dict "datePublished" ($page.Date.Format "2006-01-02T15:04:05Z07:00")) -}}
+  {{- end -}}
+  {{- if not $page.Lastmod.IsZero -}}
+    {{- $schema = merge $schema (dict "dateModified" ($page.Lastmod.Format "2006-01-02T15:04:05Z07:00")) -}}
+  {{- end -}}
+  {{- $keywords := slice -}}
+  {{- range $page.GetTerms "tags" }}{{ $keywords = $keywords | append .LinkTitle }}{{ end -}}
+  {{- with $keywords }}{{ $schema = merge $schema (dict "keywords" (delimit . ", ")) }}{{ end -}}
+{{- else -}}
+  {{- $schema = merge $schema (dict
+    "@type" "CollectionPage"
+    "name" $title
+    "url" $url
+    "isPartOf" (dict "@type" "WebSite" "name" site.Title "url" site.Home.Permalink)
+    "inLanguage" $lang
+  ) -}}
+  {{- with $description }}{{ $schema = merge $schema (dict "description" .) }}{{ end -}}
+{{- end -}}
+
+<script type="application/ld+json">{{ $schema | jsonify | safeJS }}</script>

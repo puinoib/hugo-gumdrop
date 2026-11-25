@@ -1,0 +1,68 @@
+# Gumdrop — English strings.
+#
+# This file is the contract. Every visible word the theme emits lives here, so a
+# site can translate the chrome without forking a template. A partial must call
+# i18n with one of these keys and must not invent its own: a missing key renders
+# as the key name, which is a silent bug on every page of every site.
+#
+# Plural forms are written as one/other. Hugo picks the form from the count it
+# is given, so callers pass a number, not a formatted string.
+
+# --- Navigation ---------------------------------------------------------
+skip_to_content: Skip to content
+nav_primary: Primary
+nav_footer: Footer
+nav_post: Post navigation
+
+# --- Reading ------------------------------------------------------------
+contents: Contents
+reading_time:
+  one: "{{ .Count }} min"
+  other: "{{ .Count }} min"
+older: Older
+newer: Newer
+# The heading self-link and the new-tab notice are spoken, not merely seen. The
+# arrow glyph is decorative, so the meaning has to live in words, and the first
+# one takes the heading text as context — which is why it is a template.
+permalink_to: "Permalink to {{ . }}"
+external_link: Opens in a new tab
+
+# --- Pagination ---------------------------------------------------------
+pagination: Pagination
+page_of: "Page {{ .Current }} of {{ .Total }}"
+
+# --- Windows ------------------------------------------------------------
+toggle_details: Toggle details
+
+# --- Taxonomy -----------------------------------------------------------
+posts:
+  one: post
+  other: posts
+no_terms: No terms have been used yet.
+nothing_tagged: Nothing is tagged this way yet.
+
+# --- Empty states -------------------------------------------------------
+nothing_posted: Nothing has been posted here yet.
+
+# --- Home ---------------------------------------------------------------
+# The fallback title of the home list window. A site that sets listTitle never
+# sees this, but a site that sets nothing must not be shown an English word in
+# a Chinese page.
+writing: Writing
+
+# --- Archive ------------------------------------------------------------
+archive: Archive
+
+# --- Related ------------------------------------------------------------
+related: Related reading
+
+# --- Breadcrumbs --------------------------------------------------------
+breadcrumb: Breadcrumb
+
+# --- 404 ----------------------------------------------------------------
+not_found: Page not found
+not_found_body: This page is gone. It may have moved, been renamed, or never existed at this address.
+back_home: Back to home
+
+# --- Language -----------------------------------------------------------
+language: Language

@@ -25,6 +25,19 @@ enableRobotsTXT = true
 [pagination]
   pagerSize = 4
 
+# Related reading is Hugo's own index, not a similarity engine: the theme asks
+# for pages that share tags and Hugo scores them. Hugo's default is to look only
+# backwards in time, which is wrong for a blog — a reader arriving at an old post
+# from a search result is exactly the reader who should be shown the newer piece
+# that answers it. Tags carry all the weight; there is no second signal worth
+# inventing on a six-post site.
+[related]
+  includeNewer = true
+  threshold = 80
+  [[related.indices]]
+    name = "tags"
+    weight = 100
+
 [params]
   description = "Building and thinking in public. Notes on indie software, craft, and the slow work of making things people actually want. Written by Puinoib, a product maker."
   homeIntro = "I build things on the web — Product Manager by day, product creator by night. I believe in software that stays out of your way: quiet tools that solve real problems without demanding attention."
@@ -33,6 +46,13 @@ enableRobotsTXT = true
   # Home lists this section and nothing else, so /now/ stays out of the
   # writing stream instead of turning up as a post.
   mainSections = ["blog"]
+  # The site-wide share card. A post with no cover of its own and no images in
+  # its front matter falls back to this, which is why it belongs to the site and
+  # not to the theme: Gumdrop ships no images, and a card pointing at a file the
+  # site does not have is worse than no card at all. 1500x1000 is deliberately
+  # larger than the 1200x630 a card wants, so this demo exercises the real crop
+  # rather than the passthrough branch.
+  defaultOgImage = "og-default.png"
 
 [[menu.main]]
   name = "Blog"
@@ -43,6 +63,13 @@ enableRobotsTXT = true
   name = "Now"
   pageRef = "/now"
   weight = 2
+
+# The archive carries the weight search would have carried, so it sits in the
+# primary tabs where a search icon would otherwise go.
+[[menu.main]]
+  name = "Archive"
+  pageRef = "/archive"
+  weight = 3
 
 [[menu.footer]]
   name = "RSS"
@@ -65,3 +92,20 @@ enableRobotsTXT = true
 [markup]
   [markup.highlight]
     noClasses = false
+
+# Goldmark wraps a standalone image in <p>…</p>, and a <figure> inside a
+# paragraph is invalid HTML: figure is flow content, a paragraph holds only
+# phrasing content. The browser silently reparents it, so the source that feed
+# readers, text browsers and every XPath query sees is not the document the
+# browser renders — and a captioned image is the single most common thing a
+# prose post contains. Turning this off makes a lone image a block of its own,
+# which is exactly what a figure is. Images inside a sentence stay inside their
+# paragraph, which is what the option's name promises.
+#
+# This must be set by the site, not by the theme. Hugo does not merge
+# [markup.goldmark.parser] from a theme's config — that was tested, not assumed —
+# and a theme that quietly changed how every install parses Markdown would be a
+# booby trap anyway. reading.css carries a p:empty rule so a site that skips
+# this setting gets a hidden artifact instead of a visible gap.
+[markup.goldmark.parser]
+  wrapStandAloneImageWithinParagraph = false

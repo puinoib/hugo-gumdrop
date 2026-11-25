@@ -1,0 +1,75 @@
+{{- /*
+  A figure the theme can style, because Markdown cannot spell one.
+
+  Hugo's built-in figure emits no class of its own, which left the figure and
+  figcaption rules in reading.css permanently dead. This shortcode emits the
+  same shape with a stable hook, so an author gets the caption recipe without
+  hand-writing HTML and a site owner gets something to attach a style to.
+
+  Params — all optional except src:
+    src      path to a page-bundle resource, an assets/ file, or a static path
+    alt      alt text; empty means decorative, and the attribute is always
+             written so that "decoration" cannot be confused with "forgot"
+    caption  a real figcaption under the picture, not a title tooltip
+    class    extra classes on the figure, for a site's own rules
+    link     wraps the image in an anchor, for a picture that opens full size
+    width    intrinsic width, in pixels — kept as a hint, capped by CSS
+    height   intrinsic height, in pixels — the pair is what stops layout shift
+
+  A resource is resolved the way the Markdown image hook resolves one, so the
+  two spellings of "put a picture in an article" do not disagree about which
+  files can be found. When a resource answers, its published permalink and its
+  own dimensions are used; when it does not, the path and whatever the author
+  declared are used verbatim.
+
+  The link is written exactly as given and never opened in a new tab. It is a
+  deliberate wrapper around a picture, usually pointing at a larger copy of
+  that same picture, and moving a reader to a second tab for it would be this
+  theme deciding something the author did not ask for.
+*/ -}}
+{{- $src := "" -}}
+{{- if .IsNamedParams -}}
+  {{- $src = .Get "src" -}}
+{{- else -}}
+  {{- $src = .Get 0 -}}
+{{- end -}}
+{{- $alt := .Get "alt" -}}
+{{- $caption := .Get "caption" -}}
+{{- $class := .Get "class" -}}
+{{- $link := .Get "link" -}}
+{{- $width := .Get "width" -}}
+{{- $height := .Get "height" -}}
+
+{{- if not $src -}}
+  {{- warnf "figure: no src, so there is no picture to show (%s)" .Position -}}
+{{- end -}}
+
+{{- $raster := slice "jpeg" "png" "gif" "webp" "tiff" "bmp" "avif" -}}
+{{- $url := $src -}}
+{{- $u := urls.Parse $src -}}
+{{- if and $src (not $u.IsAbs) (not $u.Host) -}}
+  {{- $path := strings.TrimPrefix "./" $src -}}
+  {{- $res := false -}}
+  {{- with .Page.Resources.Get $path }}{{ $res = . }}{{ end -}}
+  {{- if not $res }}{{ with resources.Get $path }}{{ $res = . }}{{ end }}{{ end -}}
+  {{- with $res -}}
+    {{- $url = .RelPermalink -}}
+    {{- /* A declared size wins: the author may be handing over a picture
+           that is only ever shown at one size, and the resource cannot know
+           that. Only the gaps are filled from the resource. */ -}}
+    {{- if in $raster .MediaType.SubType -}}
+      {{- if not $width }}{{ $width = .Width }}{{ end -}}
+      {{- if not $height }}{{ $height = .Height }}{{ end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- if $src }}
+<figure class="gd-figure{{ with $class }} {{ . }}{{ end }}">
+  {{- with $link }}<a href="{{ . | safeURL }}">
+  {{- end }}<img src="{{ $url }}" alt="{{ $alt }}"{{ with $width }} width="{{ . }}"{{ end }}{{ with $height }} height="{{ . }}"{{ end }} loading="lazy" decoding="async">{{ with $link }}</a>{{ end }}
+  {{- with $caption }}
+  <figcaption>{{ . }}</figcaption>
+  {{- end }}
+</figure>
+{{- end -}}

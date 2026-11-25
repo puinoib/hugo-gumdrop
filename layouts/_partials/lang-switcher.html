@@ -1,0 +1,54 @@
+{{- /*
+  Language switcher: the translations of the page you are already on.
+
+  Context: the current page.
+
+  The gate is the page's own translation list, and it is the reason this
+  partial can be called unconditionally from the header. A single-language
+  site, and a multilingual site whose current page was only ever written in one
+  language, both produce a list of one — and both deserve nothing at all rather
+  than an empty nav or a link to a translation nobody wrote, which is a 404 with
+  extra steps.
+
+  Only AllTranslations is consulted, and the site's language count deliberately
+  is not: the deprecated-in-0.156 site.Languages would answer a different
+  question. "Is the site multilingual" is not what this partial needs to know;
+  "is this page translated" is, and AllTranslations already returns the page
+  itself when it is not, so the length alone is the whole truth.
+
+  The active entry is a span, not a link: a link to the page you are reading is
+  a control that does nothing, and it takes a tab stop away from the one place
+  the keyboard user is trying to get to. aria-current="true" says "this is the
+  one you are in" in the only vocabulary that survives a screen reader. Both
+  forms carry lang, because "日本語" read with an English voice is noise.
+
+  Markup reuses the chip row from the tag list. It is the sheet's one existing
+  flex row of small bordered pills, and a second visual idiom for two words
+  would cost more than it says. The consequence is that the active language
+  currently looks like the others until chrome.css answers [aria-current]; the
+  hook is documented in the delivery report rather than invented here.
+*/ -}}
+{{- $page := . -}}
+{{- $translations := $page.AllTranslations -}}
+{{- if gt (len $translations) 1 -}}
+<nav class="gd-chips" aria-label="{{ i18n "language" }}">
+  {{- range $translations }}
+    {{- /* Label is the 0.158 name for what the config calls label (it used to
+           be languageName, which now warns on every build). The bare code is
+           the floor: an unnamed language should still get a pill, not an empty
+           one. */ -}}
+    {{- $name := .Language.Label | default .Language.Lang -}}
+    {{- /* The tag is built exactly the way hreflang.html builds it, Locale first
+           and underscores hyphenated, so the switcher and the link rel=alternate
+           in the head call a language by the same name. Two spellings of one
+           language on one page is the kind of drift nobody notices until a
+           validator does. */ -}}
+    {{- $tag := replace (.Language.Locale | default .Language.Lang) "_" "-" -}}
+    {{- if eq .Language.Lang $page.Language.Lang }}
+  <span class="gd-chip" aria-current="true" lang="{{ $tag }}">{{ $name }}</span>
+    {{- else }}
+  <a class="gd-chip" href="{{ .RelPermalink }}" hreflang="{{ $tag }}" lang="{{ $tag }}">{{ $name }}</a>
+    {{- end }}
+  {{- end }}
+</nav>
+{{- end -}}

@@ -3,6 +3,10 @@ title: "Hello, Gumdrop"
 description: "What this window is for, and the three things it deliberately leaves out."
 date: 2026-01-12
 tags: ["meta"]
+# Metadata, not layout: the product plan keeps covers out of list rows, so this
+# image only ever appears in a link unfurl and in structured data.
+cover:
+  image: "avatar-512.png"
 ---
 
 Gumdrop is a Hugo theme for people who write in paragraphs and want the page to look like it. No sidebar, no card grid, no reading-progress bar. One window per article, one window per list.

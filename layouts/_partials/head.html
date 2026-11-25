@@ -1,6 +1,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
+{{/* The browser's own chrome, not ours. Colouring the URL bar to the page
+     ground is the one place the window metaphor is allowed to reach past the
+     document, and on a phone it makes the page look like it belongs to the
+     device. The default is the literal value of --gd-surface-0; when tokens.css
+     moves that colour, this is the copy that has to follow it. */}}
+{{- $themeColor := site.Params.themeColor | default "#e6e9ee" }}
+<meta name="theme-color" content="{{ $themeColor }}">
+
 {{/* Title: page then site, except on home and except when a page already
      carries the site title. Repeating it reads like a bug in the tab. */}}
 {{- $siteTitle := site.Title -}}
@@ -20,14 +28,15 @@
 {{- end }}
 
 <link rel="canonical" href="{{ .Permalink }}">
-<meta property="og:title" content="{{ .Title | default $siteTitle }}">
-{{- with $description }}
-<meta property="og:description" content="{{ . }}">
-{{- end }}
-<meta property="og:type" content="{{ if .IsPage }}article{{ else }}website{{ end }}">
-<meta property="og:url" content="{{ .Permalink }}">
-{{/* The theme ships no images, so a summary card is the only honest one. */}}
-<meta name="twitter:card" content="summary">
+
+{{/* Three partials, three different questions about the same page. They take
+     the summary as an argument rather than deriving their own, so the meta tag,
+     the unfurl and the rich result cannot drift into three slightly different
+     accounts of one document. Titles they do work out for themselves: a tab
+     needs "page · site" to disambiguate, and a card does not. */}}
+{{ partial "opengraph.html" (dict "page" . "description" $description) }}
+{{ partial "schema.html" (dict "page" . "description" $description) }}
+{{ partial "hreflang.html" . }}
 
 {{/* Regular pages carry no feed of their own, so fall back to the site feed;
      otherwise discovery only works on list pages. */}}
@@ -48,3 +57,9 @@
 {{- end -}}
 {{- $bundle := $styles | resources.Concat "css/gumdrop.css" | minify | fingerprint -}}
 <link rel="stylesheet" href="{{ $bundle.RelPermalink }}" integrity="{{ $bundle.Data.Integrity }}">
+
+{{- /* Last, so a hook can override a property this file just set and so the
+       script it might load is requested after the render-blocking sheet. The
+       real content lives in the site's layouts/, not here: this call is only
+       the seam. */}}
+{{ partial "extend_head.html" . }}

@@ -1,0 +1,14 @@
+{{- /*
+  Your hook into the end of <body>. Ships empty on purpose.
+
+  The counterpart to extend_head.html, and the one place a comment widget or a
+  deferred script belongs: at the end of the document, after the prose, where it
+  cannot delay the thing the reader came for. Override this file in your own
+  site at layouts/_partials/extend_footer.html.
+
+  Keep the promise intact by keeping it here: the theme renders no script, and
+  this partial is the seam where you decide otherwise — for one site, on your
+  terms, without a fork that rots.
+
+  Called with the current page. Not cached, for the same reason as the head.
+*/ -}}

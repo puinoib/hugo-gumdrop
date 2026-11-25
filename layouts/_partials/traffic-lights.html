@@ -23,7 +23,11 @@
 {{- if eq $variant "collapsible" -}}
   {{- $controls := "" -}}
   {{- with $ctx.controls }}{{ $controls = . }}{{ end -}}
-  {{- $label := "Toggle details" -}}
+  {{/* The default is translated, not hardcoded: the amber lamp is the only
+         control whose name is never visible, so a language-blind default would
+         be the one string in the theme that a translator could never reach. A
+         caller that passes its own label still wins. */}}
+  {{- $label := i18n "toggle_details" -}}
   {{- with $ctx.label }}{{ $label = . }}{{ end -}}
   {{- $open := false -}}
   {{- if isset $ctx "open" }}{{ $open = $ctx.open }}{{ end -}}

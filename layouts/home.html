@@ -11,13 +11,24 @@
      are archive pages, so the hero stays on page one. */}}
 {{- if eq $paginator.PageNumber 1 }}
 {{/* A bare title bar beats an empty body: when there is nothing to say, the
-     window opens without one and the close has to agree. */}}
-{{- $hasIntro := or site.Params.description site.Params.homeIntro site.Params.ctas -}}
+     window opens without one and the close has to agree.
+
+     The exception is a site with no content at all. That is the first thirty
+     seconds of every install — hugo new site, add the theme, hugo server — and
+     a lone title bar with nothing under it reads as a broken theme rather than
+     as a site waiting to be written in. So an empty site earns a body it would
+     otherwise not get, and the one thing in it is the sentence that says so. */}}
+{{- $isEmpty := not $paginator.Pages -}}
+{{- $hasIntro := or site.Params.description site.Params.homeIntro site.Params.ctas $isEmpty -}}
 {{- $intro := dict "title" site.Title "tag" "h1" "body" (not (not $hasIntro)) -}}
 {{ partial "window-open.html" $intro }}
 
   {{- with site.Params.description }}
   <p class="gd-lede">{{ . }}</p>
+  {{- end }}
+
+  {{- if $isEmpty }}
+  <p class="gd-notice">{{ i18n "nothing_posted" }}</p>
   {{- end }}
 
   {{- with site.Params.homeIntro }}
@@ -50,7 +61,10 @@
        to carry it, or the page would open at the second level. */}}
   {{- $tag := "h2" -}}
   {{- if gt $paginator.PageNumber 1 }}{{ $tag = "h1" }}{{ end -}}
-  {{- $writing := dict "title" (site.Params.listTitle | default "Writing") "tag" $tag "count" (printf "%d" $paginator.TotalNumberOfElements) -}}
+  {{- /* The list title falls back to a translated word, not to the literal
+         "Writing": a Chinese site that configures no listTitle would otherwise
+         get an English window title in the middle of a Chinese page. */ -}}
+  {{- $writing := dict "title" (site.Params.listTitle | default (i18n "writing")) "tag" $tag "count" (printf "%d" $paginator.TotalNumberOfElements) -}}
   {{ partial "window-open.html" $writing }}
   <div class="gd-rows">
     {{- range . }}{{ partial "post-row.html" (dict "page" .) }}{{ end }}

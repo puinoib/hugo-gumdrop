@@ -15,6 +15,10 @@
       {{- end -}}
     {{- end }}
   </div>
-  <span>{{ if .ReadingTime }}{{ .ReadingTime }} min{{ end }}</span>
+  {{/* The third cell is the row's trailing caption, and "4 min" is a sentence
+       with a number in it, so it comes from i18n with the number as data:
+       Count drives pluralisation in languages that have it and is substituted
+       in languages that do not, which is why the value is not pre-formatted. */}}
+  <span>{{ if .ReadingTime }}{{ i18n "reading_time" (dict "Count" .ReadingTime) }}{{ end }}</span>
 </a>
 {{- end -}}

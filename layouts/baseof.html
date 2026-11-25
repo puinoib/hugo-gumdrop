@@ -1,14 +1,21 @@
 <!doctype html>
 {{/* LanguageCode is deprecated in Hugo 0.158+; Locale carries the same value
      and is stricter where a site mirrors content across regions. */}}
-<html lang="{{ site.Language.Locale | default site.Language.Lang | default "en" }}">
+{{/* data-appearance is the whole Graphite switch: tokens.css answers
+     [data-appearance="graphite"] with a second set of accent stops, and aqua
+     is the absence of an override rather than a rule of its own, so the
+     default has to be spelled here or a site with no params would get an
+     attribute-less element and no guarantee of which palette it is on. */}}
+<html lang="{{ site.Language.Locale | default site.Language.Lang | default "en" }}" data-appearance="{{ site.Params.appearance | default "aqua" }}">
   <head>
     {{ partial "head.html" . }}
   </head>
   <body>
     {{/* First in the body on purpose: a keyboard user should not tab through the
-         tab nav to reach the page they asked for. */}}
-    <a class="gd-skip" href="#main">Skip to content</a>
+         tab nav to reach the page they asked for. The label is translated even
+         though it is only visible on focus, because that is exactly the moment
+         a keyboard user is looking for it. */}}
+    <a class="gd-skip" href="#main">{{ i18n "skip_to_content" }}</a>
     {{ partial "site-header.html" . }}
     <main id="main">
       <div class="gd-wrap">
@@ -16,5 +23,8 @@
       </div>
     </main>
     {{ partial "footer.html" . }}
+    {{- /* After the prose and after the footer: a widget here cannot delay the
+           page a reader came for. See extend_footer.html. */}}
+    {{ partial "extend_footer.html" . }}
   </body>
 </html>

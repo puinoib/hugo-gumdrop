@@ -18,7 +18,7 @@
     <div class="gd-head-row">
       <a class="gd-brand" href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a>
       {{- with site.Menus.main }}
-      <nav class="gd-tabs" aria-label="Primary">
+      <nav class="gd-tabs" aria-label="{{ i18n "nav_primary" }}">
         {{- range . }}
           {{- $entry := . -}}
           {{- $external := false -}}
@@ -36,6 +36,12 @@
         {{- end }}
       </nav>
       {{- end }}
+      {{- /* After the tabs, and outside the menu guard: the switcher belongs to
+             the site, not to a menu a site owner may never have configured, so
+             a fresh install with no [[menu.main]] still gets it. The partial
+             itself is silent on a single-language site, which is what lets the
+             header call it without a condition here. */}}
+      {{ partial "lang-switcher.html" . }}
     </div>
   </div>
 </header>

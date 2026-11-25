@@ -4,11 +4,21 @@
    Window furniture, navigation, list rows, footer. One window per article,
    one window per list; chrome survives, reading comes first.
 
-   The materials below keep their gradient stops intact: every stop was tuned
-   against a contrast target, so it is preserved rather than re-derived.
-   Colours come from tokens.css; the only literals here are gradient stops,
-   shadow stacks and text shadows, which are the material itself rather than a
-   palette.
+   Colours come from tokens.css, with one exception that is a rule and not an
+   oversight: the accent is palette, and the accent is the only thing the
+   Graphite appearance is allowed to change. So every blue the chrome draws is
+   a token — the three gradient ladders live in tokens.css as
+   --gd-accent-<surface>-<stop> — and a blue literal below this line is a bug,
+   not a style. It would survive the appearance switch and show up as the one
+   blue thing in a grey window.
+
+   Everything else stays a literal on purpose, and that is the line that keeps
+   the two appearances honest. The title bar's paper greys, the traffic lights,
+   the white gloss, the near-black ink inside every shadow: those are material,
+   not palette. An amber lamp is amber in Aqua and amber in Graphite, because
+   desaturating it would say "this window is inactive" in a language the design
+   never taught. Graphite moves the accent and nothing else — it is an
+   appearance, not a dark mode, and the ground stays exactly as light.
    ========================================================================== */
 
 /* --- 1. Reset and base --------------------------------------------------- */
@@ -60,7 +70,7 @@ a:hover {
 :focus-visible {
   outline: 2px solid var(--gd-focus-ring);
   outline-offset: 2px;
-  box-shadow: 0 0 0 4px rgba(43, 127, 212, .30), 0 0 0 5px rgba(0, 0, 0, .26);
+  box-shadow: 0 0 0 4px var(--gd-focus-halo), 0 0 0 5px rgba(0, 0, 0, .26);
 }
 
 .gd-skip {
@@ -301,7 +311,9 @@ a:hover {
   text-shadow: 0 -1px 0 rgba(0, 0, 0, .42);
   text-decoration: none;
   background: linear-gradient(to bottom,
-    #1f66c8 0%, #1a5cb6 52%, #12457f 100%);
+    var(--gd-accent-gel-top) 0%,
+    var(--gd-accent-gel-mid) 52%,
+    var(--gd-accent-gel-bottom) 100%);
   border: 1px solid var(--gd-accent-hover);
   border-radius: 13px;
   box-shadow:
@@ -330,13 +342,19 @@ a:hover {
   color: var(--gd-white);
   text-decoration: none;
   background: linear-gradient(to bottom,
-    #2a71d2 0%, #1d62bd 52%, #154a86 100%);
+    var(--gd-accent-gel-hover-top) 0%,
+    var(--gd-accent-gel-hover-mid) 52%,
+    var(--gd-accent-gel-hover-bottom) 100%);
 }
 
 /* Pressing inverts the gradient rather than scaling the button: a travelling
-   shape would break the 4px rhythm of everything around it. */
+   shape would break the 4px rhythm of everything around it. It reuses the base
+   ladder's own ends — pressed is the base fill reversed, not a fourth
+   material — so this rule introduces no stops of its own. */
 .gd-btn:active {
-  background: linear-gradient(to bottom, #12457f 0%, #1a5cb6 100%);
+  background: linear-gradient(to bottom,
+    var(--gd-accent-gel-bottom) 0%,
+    var(--gd-accent-gel-mid) 100%);
 }
 
 .gd-btn:focus-visible {
@@ -346,7 +364,7 @@ a:hover {
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, .28),
     0 1px 2px rgba(10, 25, 45, .30),
-    0 0 0 4px rgba(43, 127, 212, .30);
+    0 0 0 4px var(--gd-focus-halo);
 }
 
 .gd-btn--secondary {
@@ -400,7 +418,9 @@ a:hover {
   color: var(--gd-white);
   text-shadow: 0 -1px 0 rgba(0, 0, 0, .45);
   background: linear-gradient(to bottom,
-    #4a7fbb 0%, #2b5f9e 52%, #1d4a80 100%);
+    var(--gd-accent-glass-top) 0%,
+    var(--gd-accent-glass-mid) 52%,
+    var(--gd-accent-glass-bottom) 100%);
   border: 1px solid var(--gd-accent-hover);
   border-radius: 3px;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .32);
@@ -485,7 +505,9 @@ a:hover {
   color: var(--gd-white);
   text-shadow: 0 -1px 0 rgba(0, 0, 0, .45);
   background: linear-gradient(to bottom,
-    #4a7fbb 0%, #2b5f9e 52%, #1d4a80 100%);
+    var(--gd-accent-glass-top) 0%,
+    var(--gd-accent-glass-mid) 52%,
+    var(--gd-accent-glass-bottom) 100%);
   border-left-color: var(--gd-accent-hover);
   border-radius: 4px;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3);
@@ -604,7 +626,8 @@ a:hover {
 
 /* The Aqua selection. The gradient tops out at 4.9:1 against white so the
    16px title still clears 4.5:1 where the sheen is lightest; the hairline
-   above dissolves into the fill, as it does in Finder. */
+   above dissolves into the fill, as it does in Finder. Graphite's own ladder
+   tops out at 4.87:1, so the title clears the same line in either metal. */
 .gd-row:hover,
 .gd-row:focus-visible,
 .gd-row:focus-within {
@@ -614,7 +637,9 @@ a:hover {
   color: var(--gd-white);
   text-decoration: none;
   background: linear-gradient(to bottom,
-    #2b70cc 0%, #1f66c8 58%, #1a5aa8 100%);
+    var(--gd-accent-row-top) 0%,
+    var(--gd-accent-row-mid) 58%,
+    var(--gd-accent-row-bottom) 100%);
   border-top-color: rgba(255, 255, 255, .28);
 }
 
@@ -716,6 +741,18 @@ a:hover {
   text-decoration: none;
 }
 .gd-chip a:hover { color: inherit; text-decoration: none }
+/* The current item in a chip row is not a control, and it must not look like
+   one. The language switcher marks the language you are already reading with
+   aria-current, and a current item wearing the same white paper and border as
+   its clickable neighbours is a lie about what is pressable. It keeps the pill
+   and loses the paper — the sunken well is the same treatment a selected row
+   gets, so the two selections read as one idea. */
+.gd-chip[aria-current] {
+  color: var(--gd-text-primary);
+  background: var(--gd-accent-tint);
+  border-color: var(--gd-border-strong);
+  box-shadow: none;
+}
 
 /* --- 8. Pagination ------------------------------------------------------- */
 /* Pager links are rows, so the container owns the rule and the links add none

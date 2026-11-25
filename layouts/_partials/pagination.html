@@ -2,13 +2,20 @@
 {{- if gt $paginator.TotalPages 1 }}
 {{/* The stylesheet styles anchors inside .gd-pagination as rows, so the links
      stay bare: a .gd-row class here would draw a second top hairline. */}}
-<nav class="gd-pagination" aria-label="Pagination">
+{{/* The arrow stays in the template and the word moves to i18n, and the split is
+     deliberate: an arrow is a claim about the direction of the page, not a word
+     in a sentence, so a translator must not be able to reverse it by accident.
+     "Newer" sits on .Prev because the paginator counts pages while a reader
+     counts freshness: page one holds the newest posts, so stepping back through
+     the pager steps forward in time. The keys follow the words that are
+     already on screen, never the position in the markup. */}}
+<nav class="gd-pagination" aria-label="{{ i18n "pagination" }}">
   {{- with $paginator.Prev }}
-  <a href="{{ .URL }}" rel="prev"><span>← Newer</span></a>
+  <a href="{{ .URL }}" rel="prev"><span>← {{ i18n "newer" }}</span></a>
   {{- end }}
   {{- with $paginator.Next }}
-  <a href="{{ .URL }}" rel="next"><span>Older →</span></a>
+  <a href="{{ .URL }}" rel="next"><span>{{ i18n "older" }} →</span></a>
   {{- end }}
-  <p class="gd-meta">Page {{ $paginator.PageNumber }} of {{ $paginator.TotalPages }}</p>
+  <p class="gd-meta">{{ i18n "page_of" (dict "Current" $paginator.PageNumber "Total" $paginator.TotalPages) }}</p>
 </nav>
 {{- end }}

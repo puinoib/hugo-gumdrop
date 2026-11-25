@@ -426,3 +426,161 @@
 .gd-toc li { margin: 0 }
 .gd-toc ul ul { padding-left: 14px }
 .gd-toc a { color: var(--gd-accent-link) }
+
+/* --- 13. The figure shortcode, external links, heading anchors ------------ */
+
+/* One class, one complete definition. The rules in section 7 reach a caption
+   through the prose container; the shortcode's figure is addressable on its
+   own, so it does not inherit its look from an ancestor that a site owner
+   might have moved. Everything below is the same material as section 7 —
+   hairline, system radius, meta type — restated against a stable hook. */
+.gd-figure { margin: 26px 0 }
+
+/* The picture is block-level here and only here. Section 7 leaves the <img>
+   inline so that an image written into a sentence stays in the sentence; a
+   figure has no sentence around it, and an inline image in a block box leaves
+   three or four pixels of descender below itself — in a frame with a hairline,
+   that gap is visible as an uneven border. */
+.gd-figure img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--gd-border);
+  border-radius: var(--gd-radius);
+}
+
+/* A linked picture gets an inline box, and an inline box contributes its
+   own line-height: the anchor would be a few pixels taller than the image it
+   wraps, which puts a strip of empty ground inside the focus ring and pushes
+   the caption down by the same amount. Block and zero leading make the
+   anchor exactly the picture. */
+.gd-figure > a {
+  display: block;
+  line-height: 0;
+}
+
+/* The caption keeps the section-7 recipe: meta type, tertiary ink, one quarter
+   of a body line of clearance. Six pixels is the whole difference between a
+   caption that belongs to its picture and a caption that floats between two
+   blocks. */
+.gd-figure figcaption {
+  margin-top: 6px;
+  font-family: var(--gd-font-chrome);
+  font-size: var(--gd-t-meta);
+  line-height: var(--gd-lh-meta);
+  letter-spacing: var(--gd-ls-meta);
+  color: var(--gd-text-tertiary);
+}
+
+/* Goldmark wraps a standalone image in a paragraph, and the HTML parser ends
+   that paragraph the moment it meets a <figure> start tag. What survives in
+   the DOM is an empty paragraph immediately before every captioned image —
+   invisible, but it is a box in the flow with a margin of its own, and it is
+   not what the author wrote. Hiding it is the honest correction: Goldmark
+   cannot know the image hook will answer with a figure, and the hook cannot
+   unwrap a paragraph it did not create. */
+.gd-prose p:empty { display: none }
+
+/* An external link is marked by a glyph, not by an ink change. Hue alone
+   fails in print, in forced-colours mode and for a reader who cannot separate
+   this blue from this grey; the arrow survives all three. It is drawn by the
+   stylesheet on an aria-hidden span, so it is decoration to a screen reader —
+   the sentence that says what it means is real text in .gd-vh below. */
+.gd-extlink-glyph::after {
+  content: "↗";
+  display: inline-block;
+  margin-inline-start: 2px;
+  font-size: 0.85em;
+  vertical-align: 0.08em;
+  color: var(--gd-text-tertiary);
+}
+
+/* Available to a screen reader, absent from the page. Not display:none and not
+   visibility:hidden — both remove the text from the accessibility tree along
+   with the layout, which is the opposite of what a label needs. The 1px box is
+   clipped rather than scrolled so it can never widen the window. */
+.gd-vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* The self-link on a heading. Quiet by default so a column of headings is not
+   a column of hash marks, and present on hover and on :focus-visible: a
+   keyboard user tabs to it, so it has to become visible exactly when it has
+   focus, not only when a pointer is over the heading. Opacity rather than
+   visibility or display, because both of those would take the anchor out of
+   the tab order and leave the one reader who needs it unable to reach it. Nor
+   can it be pulled into the gutter to the left: the window's inset is 22px and
+   18px on a narrow screen, and a negative margin would hang the mark outside
+   the frame. So the glyph keeps its space even while invisible, which is the
+   right trade anyway — revealing it must not reflow the heading under the
+   reader's pointer. */
+.gd-anchor {
+  margin-inline-start: 6px;
+  font-weight: 400;
+  color: var(--gd-text-tertiary);
+  text-decoration: none;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.gd-prose :is(h1, h2, h3, h4, h5, h6):hover > .gd-anchor,
+.gd-anchor:focus-visible {
+  opacity: 1;
+}
+
+/* There is no hover on a touch screen, so the rule above hides the anchor
+   permanently from the readers who cannot hover at all. A soft resting ink
+   gives them something to tap without turning the column into hash marks. */
+@media (hover: none) {
+  .gd-anchor { opacity: 0.45 }
+}
+
+/* --------------------------------------------------------------------------
+   Print. Paper cannot be clicked, scrolled sideways or hovered, so the three
+   things this section adds to a page are re-decided rather than carried over.
+   -------------------------------------------------------------------------- */
+
+@media print {
+  /* A picture and its caption are one object. Splitting them across a page
+     break leaves a caption stranded over the next page's heading, which reads
+     as a caption for that heading. */
+  .gd-prose figure,
+  .gd-figure {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    margin: 18px 0;
+  }
+
+  /* The hairline and the radius exist to sit a picture on the window's glass.
+     There is no glass on paper; the frame is left over from a material that
+     did not travel with the page. */
+  .gd-prose img,
+  .gd-figure img {
+    border: 0;
+    border-radius: 0;
+  }
+
+  /* Tertiary ink is chosen against a backlit surface. A laser printer renders
+     it as a pale ghost, and a caption is already the smallest type on the
+     page, so it steps up one step of ink and stays one step behind the prose. */
+  .gd-prose figcaption,
+  .gd-figure figcaption {
+    color: var(--gd-text-secondary);
+  }
+
+  /* A fragment link is worthless on paper and prints as a stray hash mark
+     beside every heading. */
+  .gd-anchor { display: none }
+
+  /* The arrow still means "this points off the page", which is information a
+     printed copy has to keep; only its colour has to become printable ink. */
+  .gd-extlink-glyph::after { color: var(--gd-text-secondary) }
+}

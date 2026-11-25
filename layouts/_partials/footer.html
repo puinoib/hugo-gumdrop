@@ -16,7 +16,9 @@
       {{- else }}© {{ now.Year }} {{ site.Title }}{{ end }}{{ end -}}
     </p>
     {{- with site.Menus.footer }}
-    <nav aria-label="Footer">
+    {{/* A second nav on the page needs a name of its own, or a screen reader
+         announces two identically-labelled landmarks. */}}
+    <nav aria-label="{{ i18n "nav_footer" }}">
       {{- range . }}
         {{- $external := false -}}
         {{- with .URL -}}

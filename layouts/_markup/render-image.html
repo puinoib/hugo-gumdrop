@@ -1,0 +1,80 @@
+{{- /*
+  Markdown images, inside the column.
+
+  A bare <img> is the one element in the prose that can arrive with no
+  dimensions at all, and an image with no dimensions is the page moving under
+  the reader while they read it. So the hook always asks the resource for its
+  intrinsic width and height: a page-bundle image and an assets/ image both
+  answer, a static file and a remote URL do not, and for those two the browser
+  keeps guessing on its own. Nothing here is invented for the common case, but
+  everything Hugo already knows is spent.
+
+  A title becomes a caption, not a tooltip. "caption" is what a writer means
+  when they write ![alt](src "some words"), and a tooltip is unreachable on
+  touch and unreadable to a screen reader. Consuming the title as a figcaption
+  also means we must not print it again as title="": the same sentence twice,
+  once faint and once floating over the picture, reads like a bug.
+
+  Alt is always emitted, even when it is empty. An empty alt is a decision —
+  "this picture is decoration, skip it" — and a missing alt is silence that
+  some screen reader will fill by reading the filename aloud instead. The hook
+  cannot tell the two apart by looking, so it always writes the attribute and
+  lets the writer's empty string mean what it is meant to mean.
+
+  A class written in Markdown attributes lands on the <img>, the element the
+  author addressed, and never on the figure wrapper. No link is ever added
+  here: an image is linked in the Markdown, that link belongs to
+  render-link.html, and inventing one would make every picture a tab stop
+  nobody asked for.
+*/ -}}
+{{- $dest := .Destination -}}
+{{- $attrs := .Attributes | default dict -}}
+
+{{- /* Relative destinations are looked up twice: first as a resource of the
+       page (a bundle), then as a resource of the site's assets/. A static file
+       is neither, and falls through to the raw path, which is exactly what the
+       browser needs. Absolute and protocol-relative URLs never reach the
+       lookup: a remote picture has no local dimensions to read. */ -}}
+{{- $res := false -}}
+{{- $u := urls.Parse $dest -}}
+{{- if and $dest (not $u.IsAbs) (not $u.Host) -}}
+  {{- $path := strings.TrimPrefix "./" $dest -}}
+  {{- with .Page.Resources.Get $path }}{{ $res = . }}{{ end -}}
+  {{- if not $res }}{{ with resources.Get $path }}{{ $res = . }}{{ end }}{{ end -}}
+{{- end -}}
+
+{{- /* Width and height exist on raster resources only. An SVG is a resource
+       with an image media type and no pixels, and asking it for .Width stops
+       the build, so the subtype decides, not the media type. */ -}}
+{{- $raster := slice "jpeg" "png" "gif" "webp" "tiff" "bmp" "avif" -}}
+{{- $src := $dest -}}
+{{- $width := "" -}}
+{{- $height := "" -}}
+{{- with $res -}}
+  {{- /* A resolved resource is published at a path of its own — an assets/
+         file has no URL until something asks for one — so its permalink
+         replaces the string the author wrote. */ -}}
+  {{- $src = .RelPermalink -}}
+  {{- if in $raster .MediaType.SubType -}}
+    {{- $width = .Width -}}
+    {{- $height = .Height -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $alt := .PlainText -}}
+{{- $caption := .Title -}}
+{{- $class := "" -}}
+{{- with $attrs.class }}{{ $class = . }}{{ end }}
+{{- /* The figure opens on the same line as the conditional, with no newline
+       in front of it. Goldmark wraps a standalone image in a paragraph, and
+       HTML's parser ends that paragraph at the <figure> start tag, so whatever
+       whitespace the hook writes first is all the paragraph is left holding —
+       and reading.css hides an empty one. A newline here would be a paragraph
+       that survives and a 13px gap that nobody wrote. */ -}}
+{{- if $caption }}<figure>
+  <img src="{{ $src }}" alt="{{ $alt }}"{{ with $width }} width="{{ . }}"{{ end }}{{ with $height }} height="{{ . }}"{{ end }}{{ with $class }} class="{{ . }}"{{ end }} loading="lazy" decoding="async">
+  <figcaption>{{ $caption }}</figcaption>
+</figure>
+{{- else }}
+<img src="{{ $src }}" alt="{{ $alt }}"{{ with $width }} width="{{ . }}"{{ end }}{{ with $height }} height="{{ . }}"{{ end }}{{ with $class }} class="{{ . }}"{{ end }} loading="lazy" decoding="async">
+{{- end -}}

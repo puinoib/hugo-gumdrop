@@ -1,0 +1,78 @@
+{{ define "main" }}
+{{- /*
+  The archive — this theme's honest answer to search.
+
+  No query box, no index to build, no JavaScript: every regular page, newest
+  first, one window per year. People who say "search" usually mean "let me see
+  everything and find the one I half remember", and a year is how a person
+  actually remembers a post. That is the whole feature.
+
+  Nothing here is nested. The h1 is a window of its own because a page needs
+  one title, and every year is a window of its own because a year is a list;
+  a window inside a window would say the years belong to the title rather than
+  to the archive, and the theme has no second level of chrome to lend them.
+
+  A page with no date is not in the archive. Not an oversight: a year is the
+  only axis this page sorts on, and a page without one cannot take a position
+  without the template inventing a year on the author's behalf. The count says
+  how many rows are actually here, so the heading never promises more than the
+  page can show.
+
+  A site reaches this layout by putting layout: archive in the front matter of
+  the page it wants the archive at. Nothing else claims the name, and a theme
+  cannot mint a URL on its own — Hugo only renders pages that exist as content.
+*/ -}}
+{{- /* A page that is an archive is not an entry in an archive: listing the
+       page you are standing on, dated by the day it was built, is the one row
+       that would make the whole list look automated. */ -}}
+{{- $pages := where site.RegularPages "Layout" "ne" "archive" -}}
+{{- /* Hugo gives an undated page the zero instant, which is year 1 — and where
+       cannot call .Date.IsZero, so the comparison is against that exact instant
+       rather than against a year. A page dated the first second of the calendar
+       is indistinguishable from an undated one and would sort the same way. */ -}}
+{{- $zero := time.AsTime "0001-01-01T00:00:00Z" -}}
+{{- $dated := where $pages "Date" "gt" $zero -}}
+{{- $total := len $dated -}}
+{{- /* A count of zero is a correction, not a caption: the heading should not
+       announce "0" as though an empty year were a fact worth printing. */ -}}
+{{- $count := "" -}}
+{{- if gt $total 0 }}{{ $count = printf "%d" $total }}{{ end -}}
+{{- /* The h1 window earns a body only when it has something to say: the
+       archive page's own prose, or the notice when there is nothing to list.
+       A body that holds neither is a dent in the paper — home.html draws the
+       same line, and the close has to agree with the open.
+
+       The id is explicit for the same reason every id here is: the title is a
+       translation key, and an anchor derived from a translated title moves when
+       the site changes language. */ -}}
+{{- $hasBody := or .Content (eq $total 0) -}}
+{{- $head := dict
+      "title" (i18n "archive")
+      "tag" "h1"
+      "id" "archive"
+      "count" $count
+      "body" (not (not $hasBody)) -}}
+{{ partial "window-open.html" $head }}
+
+  {{- with .Content }}
+  <div class="gd-prose">{{ . }}</div>
+  {{- end }}
+
+  {{- if eq $total 0 }}
+  <p class="gd-notice">{{ i18n "nothing_posted" }}</p>
+  {{- end }}
+
+{{ partial "window-close.html" $head }}
+
+{{- range $dated.GroupByDate "2006" }}
+  {{- /* The id is spelled out rather than derived from the year, because a
+         bare year is a legal id and an illegal selector — #2026 has to be
+         escaped in every stylesheet that ever touches it. */ -}}
+  {{- $year := dict "title" .Key "tag" "h2" "id" (printf "year-%s" .Key) -}}
+  {{ partial "window-open.html" $year }}
+  <div class="gd-rows">
+    {{- range .Pages }}{{ partial "post-row.html" (dict "page" .) }}{{ end }}
+  </div>
+  {{ partial "window-close.html" $year }}
+{{- end }}
+{{ end }}
