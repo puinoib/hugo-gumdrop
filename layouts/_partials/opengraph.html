@@ -98,7 +98,8 @@
 {{/* The page's own title, never the tab's. The tab appends " · site" to
      disambiguate a strip of browser chrome; a card already sits in a context
      that names the site, so the suffix would just be clutter. */}}
-{{- $title := $page.Title | default $site.Title -}}
+{{- $siteName := partial "site-name.html" $page -}}
+{{- $title := $page.Title | default $siteName -}}
 {{/* Open Graph spells locales with an underscore, browsers and Hugo with a
      hyphen, and og:locale has no territory to add when the site does not
      declare one. */}}
@@ -110,7 +111,7 @@
 {{- end }}
 <meta property="og:type" content="{{ if $page.IsPage }}article{{ else }}website{{ end }}">
 <meta property="og:url" content="{{ $page.Permalink }}">
-<meta property="og:site_name" content="{{ $site.Title }}">
+<meta property="og:site_name" content="{{ $siteName }}">
 <meta property="og:locale" content="{{ $locale }}">
 {{- with $image }}
 <meta property="og:image" content="{{ . }}">

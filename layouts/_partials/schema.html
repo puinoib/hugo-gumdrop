@@ -26,7 +26,8 @@
 */ -}}
 {{- $page := .page -}}
 {{- $description := .description | default "" -}}
-{{- $title := $page.Title | default site.Title -}}
+{{- $siteName := partial "site-name.html" $page -}}
+{{- $title := $page.Title | default $siteName -}}
 {{- $url := $page.Permalink -}}
 {{/* Locale carries the full tag (en-US) and falls back to the bare language
      code, which is what a site that configured no locale actually speaks. */}}
@@ -93,7 +94,7 @@
   {{- end -}}
 {{- end -}}
 {{- if not $authorName -}}
-  {{- $authorName = site.Title -}}
+  {{- $authorName = $siteName -}}
   {{- $authorType = "Organization" -}}
 {{- end -}}
 
@@ -102,7 +103,7 @@
 {{- if $page.IsHome -}}
   {{- $schema = merge $schema (dict
     "@type" "WebSite"
-    "name" site.Title
+    "name" $siteName
     "url" $url
     "inLanguage" $lang
   ) -}}
@@ -125,7 +126,7 @@
     "url" $url
     "mainEntityOfPage" (dict "@type" "WebPage" "@id" $url)
     "author" (dict "@type" $authorType "name" $authorName)
-    "publisher" (dict "@type" "Organization" "name" site.Title "url" site.Home.Permalink)
+    "publisher" (dict "@type" "Organization" "name" $siteName "url" site.Home.Permalink)
     "inLanguage" $lang
   ) -}}
   {{- with $description }}{{ $schema = merge $schema (dict "description" .) }}{{ end -}}
@@ -146,7 +147,7 @@
     "@type" "CollectionPage"
     "name" $title
     "url" $url
-    "isPartOf" (dict "@type" "WebSite" "name" site.Title "url" site.Home.Permalink)
+    "isPartOf" (dict "@type" "WebSite" "name" $siteName "url" site.Home.Permalink)
     "inLanguage" $lang
   ) -}}
   {{- with $description }}{{ $schema = merge $schema (dict "description" .) }}{{ end -}}

@@ -152,6 +152,25 @@ Hugo's behaviour rather than the theme's.
   untitled one got an unnamed link as its first crumb. New `home` key in all
   three languages.
 
+
+### Fixed (continued)
+
+The untitled-site bugs above were fixed one at a time, which missed five of them.
+Every read of `site.Title` now goes through `_partials/site-name.html`, which
+resolves the name once — the site title, else the host, else a translated
+"Home". The five that were still producing empty strings:
+
+- `og:site_name` rendered as `content=""`.
+- The RSS `<link rel="alternate">` had `title=""`.
+- JSON-LD carried `"author": {"@type": "Organization", "name": ""}` and the same
+  for `publisher` — an Organization without a name is invalid structured data,
+  so an untitled site was publishing broken markup on every page.
+- Home page `WebSite` JSON-LD had an empty `name`.
+
+Two call sites still read `site.Title` directly and should: the brand link and
+the footer, where the right answer to "no name" is to print nothing rather than
+to invent one.
+
 ### Verified
 
 Chinese typography, which had never been rendered: a paragraph measures 605px and

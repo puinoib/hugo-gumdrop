@@ -1,0 +1,31 @@
+{{- /*
+  The site's name, resolved once.
+
+  Returns the name to print for the site itself — in the tab, in Open Graph, in
+  the JSON-LD organization, in a breadcrumb, anywhere a page has to say whose
+  page it is.
+
+  Why a partial instead of `site.Title` at each call site: a site with no title
+  is not an edge case, it is the state `hugo new site` leaves you in. Every place
+  that read `site.Title` directly therefore produced an empty string, and each
+  empty string failed differently — an empty <title> makes the browser show the
+  URL; an empty <h1> is a heading a screen reader announces as containing
+  nothing; an empty value in JSON-LD is invalid markup rather than merely
+  unhelpful, because an Organization without a name is rejected. Fixing those one
+  at a time is how the same bug gets fixed four times and missed once.
+
+  The host is the one name every site has, because every site is served from
+  somewhere. It is not a good name, but it is a true one, and it is what the
+  browser would have displayed anyway.
+
+  Context: the current page. Nothing in it is used — accepting a page keeps every
+  call site uniform, so a template never has to remember which partial wants what.
+*/ -}}
+{{- $name := site.Title -}}
+{{- if not $name -}}
+  {{- $name = (urls.Parse site.BaseURL).Host -}}
+{{- end -}}
+{{- if not $name -}}
+  {{- $name = i18n "home" -}}
+{{- end -}}
+{{- return $name -}}

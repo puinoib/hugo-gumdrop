@@ -11,7 +11,7 @@
 
 {{/* Title: page then site, except on home and except when a page already
      carries the site title. Repeating it reads like a bug in the tab. */}}
-{{- $siteTitle := site.Title -}}
+{{- $siteTitle := partial "site-name.html" . -}}
 {{- $title := $siteTitle -}}
 {{- /* The separator is only worth printing when there are two things to
        separate. `hugo new site` leaves the title empty, so the naive join
@@ -60,7 +60,7 @@
 {{- $feed := .OutputFormats.Get "rss" -}}
 {{- if not $feed -}}{{ $feed = site.Home.OutputFormats.Get "rss" }}{{ end -}}
 {{- with $feed }}
-<link rel="alternate" type="{{ .MediaType.Type }}" href="{{ .RelPermalink }}" title="{{ site.Title }}">
+<link rel="alternate" type="{{ .MediaType.Type }}" href="{{ .RelPermalink }}" title="{{ partial "site-name.html" . }}">
 {{- end }}
 
 {{/* One bundle, ordered: tokens define the custom properties the other two
