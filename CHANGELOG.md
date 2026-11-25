@@ -135,3 +135,27 @@ Hugo's behaviour rather than the theme's.
   `#4377b2`, the same hue at a lower lightness, 4.65:1. This is the one place the
   theme deliberately departs from a sampled Aqua colour: it is a text background
   first and a material second.
+
+### Fixed
+
+- **A site with no title rendered four empty things.** `hugo new site` writes a
+  config with no `title`, so this is the first state of every new install rather
+  than an edge case, and it produced: an empty `<title>` (a WCAG failure — the
+  browser falls back to the URL and tabs become indistinguishable), an empty
+  `<h1>` in the home window (announced as a heading containing nothing, with an
+  `aria-labelledby` pointing at nothing), a brand link with no accessible name
+  (a tab stop that reads as silence), and a footer saying `© 2026` with a
+  trailing space. Each now falls back sensibly — the host for the title and the
+  home heading, nothing at all for the brand, and the year alone for the footer.
+- **Breadcrumbs open with "Home" rather than the site's own name.** A titled site
+  gained nothing from repeating its title at the top of every article, and an
+  untitled one got an unnamed link as its first crumb. New `home` key in all
+  three languages.
+
+### Verified
+
+Chinese typography, which had never been rendered: a paragraph measures 605px and
+fits **37 Chinese characters per line**, inside the 35–45 a Chinese reader expects,
+at a line-height ratio of 1.63. Full-width punctuation and 「引号」/《书名号》 render
+correctly with no half-width gaps. The `68ch` measure happens to land in the right
+place for CJK, which is luck rather than design — but it is the right place.

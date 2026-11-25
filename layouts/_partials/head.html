@@ -13,8 +13,25 @@
      carries the site title. Repeating it reads like a bug in the tab. */}}
 {{- $siteTitle := site.Title -}}
 {{- $title := $siteTitle -}}
+{{- /* The separator is only worth printing when there are two things to
+       separate. `hugo new site` leaves the title empty, so the naive join
+       produced a tab that read "<page title> · " with a dangling bullet, and on
+       the home page it produced an empty <title> — which is a WCAG failure, not
+       a cosmetic one: a browser with no title falls back to showing the URL,
+       and a reader with several tabs open cannot tell them apart. A page's own
+       title is the whole title when the site has no name. */ -}}
 {{- if and (not .IsHome) .Title (ne .Title $siteTitle) -}}
-  {{- $title = printf "%s · %s" .Title $siteTitle -}}
+  {{- if $siteTitle -}}
+    {{- $title = printf "%s · %s" .Title $siteTitle -}}
+  {{- else -}}
+    {{- $title = .Title -}}
+  {{- end -}}
+{{- end -}}
+{{- /* Last resort, for a home page on an untitled site: the language's own name
+       is not a title either, so the site's base host is used — it is what the
+       browser would have shown anyway, made explicit and stable. */ -}}
+{{- if not $title -}}
+  {{- $title = (urls.Parse site.BaseURL).Host | default "Home" -}}
 {{- end -}}
 <title>{{ $title }}</title>
 

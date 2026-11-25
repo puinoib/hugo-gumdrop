@@ -16,7 +16,17 @@
 <header class="gd-site-head">
   <div class="gd-wrap">
     <div class="gd-head-row">
-      <a class="gd-brand" href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a>
+      {{- /* A site with no title gets no brand link rather than an empty one.
+             `hugo new site` writes a config with no title at all, so this is the
+             first state of every new install, and there is no other name to fall
+             back to: the home page's own title is empty too. An <a> with nothing
+             inside it is still a tab stop and is still announced, which means a
+             keyboard user lands on a link with no name and a screen reader reads
+             out nothing. The brand is decoration on top of the header; a header
+             with no brand is a header, a header with an unnamed link is a bug. */ -}}
+      {{- with site.Title }}
+      <a class="gd-brand" href="{{ site.Home.RelPermalink }}">{{ . }}</a>
+      {{- end }}
       {{- with site.Menus.main }}
       <nav class="gd-tabs" aria-label="{{ i18n "nav_primary" }}">
         {{- range . }}

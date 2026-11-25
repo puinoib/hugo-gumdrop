@@ -31,7 +31,13 @@
 <nav class="gd-meta" aria-label="{{ i18n "breadcrumb" }}">
   <ol class="gd-chips">
     {{- range $ancestors.Reverse }}
-    <li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a><span aria-hidden="true"> /</span></li>
+    {{- /* The first crumb is home, and home is called "Home" rather than the
+           site's own title. A site with no title — which is what `hugo new
+           site` produces — would otherwise open the trail with a link that has
+           no accessible name; and a titled site gains nothing from repeating
+           its name at the top of every article when the header already says
+           it. The rest of the chain uses Hugo's own titles. */ -}}
+    <li><a href="{{ .RelPermalink }}">{{ if .IsHome }}{{ i18n "home" }}{{ else }}{{ .LinkTitle }}{{ end }}</a><span aria-hidden="true"> /</span></li>
     {{- end }}
     <li><span aria-current="page">{{ $page.LinkTitle }}</span></li>
   </ol>

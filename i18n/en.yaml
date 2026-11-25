@@ -72,6 +72,12 @@ alert_note: Note
 alert_caution: Caution
 alert_stop: Stop
 
+# The trail's first crumb. It is not the site title: a site with no title
+# (the state `hugo new site` leaves you in) would otherwise open its breadcrumb
+# with an unnamed link, and even a titled site reads better saying "Home" than
+# repeating its own name at the top of every article.
+home: Home
+
 # --- Breadcrumbs --------------------------------------------------------
 breadcrumb: Breadcrumb
 

@@ -20,7 +20,14 @@
      otherwise not get, and the one thing in it is the sentence that says so. */}}
 {{- $isEmpty := not $paginator.Pages -}}
 {{- $hasIntro := or site.Params.description site.Params.homeIntro site.Params.ctas $isEmpty -}}
-{{- $intro := dict "title" site.Title "tag" "h1" "body" (not (not $hasIntro)) -}}
+{{- /* The home window is titled with the site's name, and an untitled site has
+       none. An empty <h1> is worse than no heading at all: it is announced as a
+       heading with nothing in it, it gives the window an aria-labelledby that
+       resolves to nothing, and a reader navigating by heading finds a blank in
+       the outline. The window title falls back to the host, which is the one
+       name a site always has. */ -}}
+{{- $homeTitle := site.Title | default ((urls.Parse site.BaseURL).Host) | default (i18n "home") -}}
+{{- $intro := dict "title" $homeTitle "tag" "h1" "body" (not (not $hasIntro)) -}}
 {{ partial "window-open.html" $intro }}
 
   {{- with site.Params.description }}
