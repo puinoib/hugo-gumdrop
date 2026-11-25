@@ -9,11 +9,21 @@
   keeps guessing on its own. Nothing here is invented for the common case, but
   everything Hugo already knows is spent.
 
-  A title becomes a caption, not a tooltip. "caption" is what a writer means
-  when they write ![alt](src "some words"), and a tooltip is unreachable on
-  touch and unreadable to a screen reader. Consuming the title as a figcaption
-  also means we must not print it again as title="": the same sentence twice,
-  once faint and once floating over the picture, reads like a bug.
+  A title becomes a caption, not a tooltip — but only when the image stands on
+  its own line. "caption" is what a writer means when they write
+  ![alt](src "some words"), and a tooltip is unreachable on touch and unreadable
+  to a screen reader. Consuming the title as a figcaption also means we must not
+  print it again as title="": the same sentence twice, once faint and once
+  floating over the picture, reads like a bug.
+
+  An image in the middle of a sentence is the exception, and it has to be.
+  <figure> is flow content, a paragraph holds only phrasing content, so a figure
+  opened inside a paragraph does not render as a caption — the parser closes the
+  paragraph and the sentence splits in two. Hugo reports the context as
+  .IsBlock, so the hook asks rather than guesses, and an inline image falls back
+  to a bare <img> whose title becomes a title attribute. That is the one place a
+  tooltip is the honest answer: there is no room under a picture that sits inside
+  a line of text, and dropping the words entirely would lose the author's.
 
   Alt is always emitted, even when it is empty. An empty alt is a decision —
   "this picture is decoration, skip it" — and a missing alt is silence that
@@ -62,7 +72,16 @@
 {{- end -}}
 
 {{- $alt := .PlainText -}}
+{{- /* .IsBlock is the only context the hook gets and the only one it needs.
+       isset is useless here — the context is a struct, not a map, and Hugo warns
+       that a lookup for an absent key on it always returns false — so the field
+       is read directly. */ -}}
+{{- $isBlock := .IsBlock -}}
 {{- $caption := .Title -}}
+{{- /* A caption only means something when the image owns its own line. Inline,
+       the title falls back to the attribute it would have had without a hook. */ -}}
+{{- if not $isBlock }}{{ $caption = "" }}{{ end -}}
+{{- $title := .Title -}}
 {{- $class := "" -}}
 {{- with $attrs.class }}{{ $class = . }}{{ end }}
 {{- /* The figure opens on the same line as the conditional, with no newline
@@ -76,5 +95,5 @@
   <figcaption>{{ $caption }}</figcaption>
 </figure>
 {{- else }}
-<img src="{{ $src }}" alt="{{ $alt }}"{{ with $width }} width="{{ . }}"{{ end }}{{ with $height }} height="{{ . }}"{{ end }}{{ with $class }} class="{{ . }}"{{ end }} loading="lazy" decoding="async">
+<img src="{{ $src }}" alt="{{ $alt }}"{{ with $width }} width="{{ . }}"{{ end }}{{ with $height }} height="{{ . }}"{{ end }}{{ with $class }} class="{{ . }}"{{ end }}{{ with $title }} title="{{ . }}"{{ end }} loading="lazy" decoding="async">
 {{- end -}}

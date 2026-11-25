@@ -17,6 +17,8 @@ Writing a title on a Markdown image is how an author asks for a caption. This on
 
 The alt text stays in the `alt` attribute where it belongs, and the title becomes visible words instead of a tooltip that only a mouse can find.
 
+A picture in the middle of a sentence is a different thing, and it stays one. This image ![a tiny portrait](/avatar-256.png "Inline, so the title remains a tooltip") sits inside this line, so there is no room for a caption under it and a figure would split the paragraph in three. The hook asks Hugo whether the image owns its own line and takes the answer: block gets a figure, inline gets an image with a title attribute.
+
 ## A link that leaves the page
 
 The [Hugo documentation](https://gohugo.io/) is somewhere else, so it opens in a new tab and says so twice: once with an arrow, once in words a screen reader can hear. An [internal link](/blog/typography-measured/) gets nothing, because nothing is what it needs — the reader is staying.
