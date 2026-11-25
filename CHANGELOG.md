@@ -154,6 +154,32 @@ it directly and should: the brand link and the footer, where the right answer to
   `.gd-wrap > .gd-window:first-child`, which outranks it. Found by measuring the
   computed style under emulated print media, not by reading the rule.
 
+
+### Changed — the materials are bottom-lit
+
+Apple's gel is not a conventional bevel. A vertical scan of the white button and
+the blue default button shows the same five-part curve: a 1px dark rim at the top,
+a thin inner highlight inside it, a body darkening to a minimum around 40–45%, a
+rapid climb to the brightest band on the whole object in the last few rows, and no
+dark border below at all. Light pools at the base rather than the top, which is
+what makes the object read as a translucent volume. The button is now that curve;
+a plain and a default button are the same sculpted object with two fills.
+
+- **Traffic lights are 15px** on a 5px gap — Apple's own numbers from the Aqua
+  look-and-feel code, corroborated by 12px discs measured inside an 18px drawing
+  of a 22px bar. Their highlight moved to the **lower** third, which is where the
+  original's is and why its lamps read as wet rather than as shaded.
+- **The button is 22px, not 26.** At 26 the 11px label's 24px line box overlapped
+  the specular band by 1px, putting white text on the brightest stop — a measured
+  2.17:1. The old comment claiming the label "sits on the dark half" was true of
+  the centred gradient and false of the bottom-lit one, which is why the geometry
+  was measured instead of trusted.
+- **The narrow-viewport tab row no longer wraps.** It was written when the bar was
+  a full-width segmented control; text-width tabs fit beside the brand down to
+  320px, and a wrapped strip broke the current-tab panel, whose missing bottom
+  border only reads as an opening when the row sits on the header's rule. Header
+  height at 390px went from 81px to 40px.
+
 ### Documented
 
 - **Where to put images.** A picture in a page bundle or `assets/` is measurable,

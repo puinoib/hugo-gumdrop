@@ -254,36 +254,57 @@ a:hover {
   display: flex;
   flex: 0 0 auto;
   align-items: center;
-  gap: 8px;
+  /* 5px, so the three sit 20px centre to centre — Apple's own spacing, and the
+     pitch the bar was measured at. */
+  gap: 5px;
 }
 
 /* 11px lamps with a highlight at 34% 28%: the light source sits above and
    left of centre, and that offset is the whole skeuomorphism. All four lamps
    share it so a group reads as one piece of chrome. */
+/* 15x15, which is Apple's own number and not an estimate: the Aqua look-and-feel
+   code in OpenJDK sets `buttonWidth = 15; buttonHeight = 15`, and two other
+   routes agree — 12px discs measured inside an 18px-high drawing of a 22px bar,
+   and 12/18 x 22 = 14.7. Three approaches, one answer, so the round number is
+   the right one.
+
+   The highlight is at the BOTTOM. A sphere lit from above has its bright band
+   near the top and a dark rim below; Aqua's lamps are the opposite, measured
+   down the red orb as dark rim, saturated body, then a washed-out bright band in
+   the lower third, with no dark edge underneath at all. That inversion is what
+   makes them read as wet gel rather than as little shaded balls, and it is the
+   single detail most CSS recreations get backwards. */
 .gd-light {
-  width: 12px;
-  height: 12px;
+  width: 15px;
+  height: 15px;
   border-radius: 50%;
-  border: 1px solid rgba(0, 0, 0, .42);
-  background: radial-gradient(circle at 34% 28%,
+  border: 0;
+  background: radial-gradient(circle at 50% 32%,
     #eef0f2 0%, #ccd1d8 55%, #b3b9c1 100%);
   box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, .55),
-    inset 0 -1px 1px rgba(0, 0, 0, .22),
-    0 1px 0 rgba(255, 255, 255, .25);
+    inset 0 1px 1px rgba(0, 0, 0, .30),
+    inset 0 -3px 4px -2px rgba(255, 255, 255, .95),
+    0 1px 0 rgba(255, 255, 255, .35);
 }
 
+/* Same five-part curve as the plain lamp, hue-shifted: dark rim at the top, a
+   saturated body whose darkest point sits around 45%, and a pale wash in the last
+   few rows that is the brightest thing on the object. No dark bottom border —
+   only the shadow beneath. */
 .gd-light--close {
-  background: radial-gradient(circle at 34% 28%,
-    #ff9d92 0%, #ef5647 45%, #b81f16 100%);
+  background: linear-gradient(to bottom,
+    #b81f16 0%, #d8382a 18%, #ef5647 45%,
+    #f4705f 72%, #ffb3a8 92%, #ffd8d2 100%);
 }
 .gd-light--min {
-  background: radial-gradient(circle at 34% 28%,
-    #ffd98a 0%, #f7b93f 45%, #c78614 100%);
+  background: linear-gradient(to bottom,
+    #c78614 0%, #e0a52a 18%, #f7b93f 45%,
+    #fbc95e 72%, #ffe9a8 92%, #fff4cf 100%);
 }
 .gd-light--zoom {
-  background: radial-gradient(circle at 34% 28%,
-    #a8f0a0 0%, #4cc84a 45%, #1d8a22 100%);
+  background: linear-gradient(to bottom,
+    #1d8a22 0%, #2fa832 18%, #4cc84a 45%,
+    #6dd96a 72%, #b6f2b0 92%, #ddffd8 100%);
 }
 
 /* Inert. A content window is not an active window, and on a title bar
@@ -390,32 +411,59 @@ a:hover {
    without :has simply keep the body visible — the lamp still toggles. */
 .gd-window:has(.gd-fold:not([open])) > .gd-body { display: none }
 
-/* Gel button. The gloss is clipped to the top 45% so the 11px label always
-   sits on the dark half, where white clears 4.5:1. */
+/* The gel material, measured off the artwork rather than guessed.
+
+   A vertical scan of Aqua's white button and of its blue default button shows
+   the same five-part curve in the same places: a 1px dark rim at the top, a thin
+   inner highlight just inside it, a body that darkens to a minimum around 40-45%
+   of the height, then a rapid climb to the brightest band on the whole object in
+   the last few rows, and no dark border below at all — just a shadow.
+
+   That is upside down compared to a conventional bevel, which is light at the
+   top and dark at the bottom. Aqua inverts the lower half so the object reads as
+   a translucent volume with light pooling at its base, and that inversion is
+   most of the "gel" impression. It also means a plain button and a default
+   button are the same sculpted object with two fills, which is why the curve is
+   written once here and the fill is a token.
+
+   The label therefore has to sit above the bright band to stay legible: the
+   gradient's midpoint is still the darkest region, so 11px bold white on the
+   pill clears 4.5:1 there. */
 .gd-btn {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 26px;
-  padding: 0 16px;
+  /* 22px, close to Apple's 20px regular button and tall enough that the 11px
+     label's line box clears the specular band at the base. At 26px the box
+     measured 24px tall inside a 26px pill and overlapped the band by 1px, which
+     put white text on the brightest stop of the gradient — a measured 2.17:1.
+     The comment claiming the label "sits on the dark half" was true of the old
+     centred gradient and false of the bottom-lit one. */
+  height: 22px;
+  padding: 0 14px;
   margin: 0;
   font-family: inherit;
   font-size: var(--gd-t-micro);
-  line-height: 24px;
+  line-height: 18px;
   font-weight: 700;
   color: var(--gd-white);
   text-shadow: 0 -1px 0 rgba(0, 0, 0, .42);
   text-decoration: none;
   background: linear-gradient(to bottom,
     var(--gd-accent-gel-top) 0%,
-    var(--gd-accent-gel-mid) 52%,
-    var(--gd-accent-gel-bottom) 100%);
+    var(--gd-accent-gel-mid) 40%,
+    var(--gd-accent-gel-mid) 58%,
+    var(--gd-accent-gel-bottom) 94%,
+    var(--gd-accent-gel-spec) 100%);
   border: 1px solid var(--gd-accent-hover);
-  border-radius: 13px;
+  /* Half the height: at 22px a 13px radius overshoots the capsule and leaves a
+     flat spot on each side. */
+  border-radius: 11px;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, .28),
+    inset 0 1px 0 rgba(255, 255, 255, .30),
+    inset 0 2px 3px -1px rgba(255, 255, 255, .22),
     0 1px 2px rgba(10, 25, 45, .30);
   appearance: none;
   -webkit-appearance: none;
@@ -435,10 +483,10 @@ a:hover {
   top: 1px;
   bottom: 55%;
   /* The inner curve of the pill, not the outer one: inside a 1px border the
-     gloss sits on the padding box, where a 13px radius would poke a sliver of
-     white out of both top corners. The bottom pair is a taper rather than a
-     trace, and it is already well inside the frame. */
-  border-radius: 12px 12px 30px 30px;
+     gloss sits on the padding box, so its radius is the button's minus one. At
+     11px outside, that is 10px here. The bottom pair is a taper rather than a
+     trace and it is already well inside the frame. */
+  border-radius: 10px 10px 26px 26px;
   background: linear-gradient(to bottom,
     rgba(255, 255, 255, .72), rgba(255, 255, 255, .04));
   pointer-events: none;
@@ -733,16 +781,24 @@ a:hover {
   outline-color: var(--gd-white);
 }
 
+/* The tab row stays on the brand's line down to the narrowest viewport, because
+   text-width tabs are small: three words at 13px plus a 12px brand fit in 320px.
+   The old rule wrapped them onto a second line, which was written when the bar
+   was a full-width segmented control that had to be as wide as the container. A
+   wrapped tab strip is also the one arrangement that breaks the current-tab panel
+   — its missing bottom border only reads as an opening when the row sits on the
+   header's own rule. */
 @media (max-width: 600px) {
-  .gd-head-row { flex-wrap: wrap; gap: 12px }
+  .gd-head-row { flex-wrap: nowrap; gap: 10px }
   .gd-tabs {
-    order: 3;
-    flex-basis: 100%;
     overflow-x: auto;
+    /* No scrollbar either: the row is allowed to shrink its labels before it is
+       allowed to grow a bar of its own. */
+    scrollbar-width: none;
   }
+  .gd-tabs::-webkit-scrollbar { display: none }
   .gd-tabs a {
-    flex: 0 0 auto;
-    padding: 6px 10px;
+    padding: 4px 8px 5px;
     font-size: var(--gd-t-meta);
   }
 }

@@ -67,6 +67,11 @@
   --gd-accent-gel-top: #1f66c8;
   --gd-accent-gel-mid: #1a5cb6;
   --gd-accent-gel-bottom: #12457f;
+  /* The specular meniscus: the brightest band on the object, in the last few
+     rows. Not a separate material — the same gel with light pooling at its base,
+     which is what makes an Aqua button read as a translucent volume rather than
+     a shaded rectangle. White text never sits here, so it may go bright. */
+  --gd-accent-gel-spec: #7fb4ef;
   /* Hover is its own three stops rather than a filter: a button that lightened
      by filter would lift its label into the sheen band with it. Pressed needs
      nothing new — it inverts the base ladder, so it borrows `bottom` and `mid`. */
@@ -212,6 +217,7 @@
   --gd-accent-gel-top: #5c6a7a;
   --gd-accent-gel-mid: #53606e;
   --gd-accent-gel-bottom: #3c4650;
+  --gd-accent-gel-spec: #b9c6d3;
   --gd-accent-gel-hover-top: #657485;
   --gd-accent-gel-hover-mid: #586574;
   --gd-accent-gel-hover-bottom: #404b55;
